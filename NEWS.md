@@ -1,6 +1,18 @@
 # simstandard 0.7.0 *development version*
+
+## Changes that can affect existing code
+
+- `composite_threshold` in `sim_standardized_matrices()` (and in the functions that pass `...` to it) now works. It was documented since 0.3.0 but ignored, so every indicator counted toward composite scores whatever its loading. Indicators whose absolute loading is below the threshold are now left out. For a higher-order factor the threshold applies at each level, so an observed variable counts only if its own loading and the loadings of the factors above it all meet the threshold. A threshold that leaves a factor with no indicators is an error. To get the old composites, leave `composite_threshold` as `NULL`.
+
+## Other improvements
+
 - Changed Depends field from R (>= 3.4.0) to R (>= 3.5.0) because of dependency on mvtnorm package.
+
+## Bug fixes
+
 - Fixed bug in how composite score indicators are assigned for higher-order factors. Previous code did not distinguish between indicator paths and regression paths.
+- `get_factor_score_coefficients()`, `get_factor_score_validity()`, and `get_factor_score_validity_se()` with `errors = TRUE` no longer fail (or return `NA`) when the model has an observed outcome that is not an indicator (e.g., `y ~ 0.5 * A`). Such errors have no factor scores, so they are left out, and `get_model_names()` no longer lists them in `v_factor_score_error`.
+- `fixed2free()` no longer gives a tidyselect deprecation warning.
 
 # simstandard 0.6.3 *2021-05-07*
 - Added `get_factor_score_validity_se` function to return factor score standard errors.

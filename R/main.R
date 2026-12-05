@@ -11,7 +11,12 @@
 #' @param m Structural model represented by lavaan syntax
 #' @param max_iterations Maximum number of iterations before the algorithm fails
 #' @param composite_threshold Loadings with absolute values less
-#' than this threshold will not be counted as composite indicators
+#' than this threshold will not be counted as composite indicators.
+#' For a higher-order factor, the threshold applies at each level: an
+#' observed variable counts toward the higher-order composite only if its
+#' loading on its lower-order factor, and that factor's loading on the
+#' higher-order factor, both meet the threshold. Defaults to `NULL`
+#' (all indicators count).
 #' @return list of path and covariance coefficients
 #' @examples
 #' library(simstandard)
@@ -120,8 +125,14 @@ sim_standardized_matrices <- function(m,
                                             v_observed_indicator)]
   v_order <- c(v_observed, v_latent)
   v_error_y <- str_affix(v_observed_y, prefix = "e_")
+  names(v_error_y) <- v_observed_y
+
   v_disturbance <- str_affix(v_latent_endogenous, prefix = "d_")
+  names(v_disturbance) <- v_latent_endogenous
+
   v_error <- str_affix(v_observed_endogenous, prefix = "e_")
+  names(v_error) <- v_observed_endogenous
+
   v_exogenous <- c(v_latent_exogenous, v_observed_exogenous)
   v_endogenous <- c(v_latent_endogenous, v_observed_endogenous)
   v_residual <- c(v_disturbance, v_error)
@@ -181,9 +192,13 @@ sim_standardized_matrices <- function(m,
 
   # Find values for S matrix
   while ((round(sum(diag(R)), 10) != k) * (iterations < max_iterations)) {
+    # Estimate correlations R
     R <- iA %*% S %*% t(iA)
+    # Get standard deviations of S
     sdS <- diag(diag(S) ^ 0.5)
+    # Add difference from unity in R diagonal
     S <- diag(diag(diag(k) - R)) + (sdS %*% exo_cor %*% sdS)
+    # set negative covariances to a positive value
     diag(S)[diag(S) < 0] <- 0.00000001
     iterations <- iterations + 1
   }
@@ -278,20 +293,39 @@ sim_standardized_matrices <- function(m,
 
 
 
+    # Loadings that count toward composites: all of them, or only those
+    # whose absolute value is at least composite_threshold
+    pt_loadings <- pt[pt[, "op"] == "=~", ]
+    if (!is.null(composite_threshold)) {
+      pt_loadings <- pt_loadings[
+        abs(pt_loadings$ustart) >= composite_threshold, ]
+    }
+
+    # Observed indicators of v, directly or through lower-order factors
     find_observed_indicators <- function(v) {
-      indicators <- pt[pt[,"op"] == "=~" & pt[,"lhs"] == v, "rhs"]
+      indicators <- pt_loadings[pt_loadings$lhs == v, "rhs"]
       observed_indicators <- indicators[indicators %in% v_observed_indicator]
       latent_indicators <- indicators[indicators %in% v_latent]
-      if (length(latent_indicators > 0)) {
-        for (li in latent_indicators) {
-          observed_indicators <- c(observed_indicators,find_observed_indicators(li))
-        }
+      for (li in latent_indicators) {
+        observed_indicators <- c(observed_indicators,
+                                 find_observed_indicators(li))
       }
       unique(observed_indicators)
     }
 
     for (v in v_latent) {
       which_indicators <- find_observed_indicators(v)
+      if (length(which_indicators) == 0) {
+        stop(
+          paste0(
+            "No indicator of ", v, " has a loading of at least ",
+            "composite_threshold = ", composite_threshold,
+            ", so its composite score cannot be computed. ",
+            "Lower composite_threshold."
+          ),
+          call. = FALSE
+        )
+      }
       A_composite[which_indicators, v] <- sign(R_big[which_indicators, v])
     }
 
@@ -377,7 +411,10 @@ sim_standardized_matrices <- function(m,
     v_residual = v_residual,
     v_factor_score = str_affix(v_latent, suffix = "_FS"),
     v_factor_score_disturbance = str_affix(v_disturbance, suffix = "_FS"),
-    v_factor_score_error = str_affix(v_error, suffix = "_FS"),
+    # Errors of observed variables that are not indicators have no factor
+    # scores (they are not estimable from the indicators)
+    v_factor_score_error = str_affix(v_error[!(v_error %in% v_error_y)],
+                                     suffix = "_FS"),
     v_composite_score = v_composite_score
   )
 
@@ -552,7 +589,7 @@ fixed2free <- function(m) {
     dplyr::group_by(.data$lhs, .data$op) %>%
     dplyr::summarise(rhs = paste(.data$rhs, collapse = " + ")) %>%
     dplyr::arrange(dplyr::desc(.data$op)) %>%
-    tidyr::unite("l", .data$lhs, .data$op, .data$rhs, sep = " ") %>%
+    tidyr::unite("l", "lhs", "op", "rhs", sep = " ") %>%
     dplyr::pull(.data$l) %>%
     paste(collapse = "\n")
 
@@ -1077,17 +1114,7 @@ get_factor_score_coefficients <- function(m,
     fit <- sim_standardized_matrices(m, ...)
     }
 
-  # Variable names
-  v_names <- character(0)
-
-  # Latent Variable Names
-  if (latent) v_names <- c(v_names, fit$v_names$v_latent)
-
-  # Error Variable Names
-  if (errors)
-    v_names <- c(v_names, fit$v_names$v_residual)
-
-  v_names <- paste0(v_names, "_FS")
+  v_names <- factor_score_names(fit, latent = latent, errors = errors)
 
   fit$Coefficients$factor_score[, v_names, drop = FALSE]
 
@@ -1122,16 +1149,7 @@ get_factor_score_validity <- function(m,
     fit <- sim_standardized_matrices(m, ...)
     }
 
-  # Variable names
-  v_names <- character(0)
-
-  # Latent Variable Names
-  if (latent) v_names <- c(v_names, fit$v_names$v_latent)
-
-  # Error Variable Names
-  if (errors) v_names <- c(v_names, fit$v_names$v_residual)
-
-  v_names <- paste0(v_names, "_FS")
+  v_names <- factor_score_names(fit, latent = latent, errors = errors)
 
   fit$Coefficients$factor_score_validity[v_names]
 }
@@ -1164,16 +1182,7 @@ get_factor_score_validity_se <- function(m,
     fit <- sim_standardized_matrices(m, ...)
     }
 
-  # Variable names
-  v_names <- character(0)
-
-  # Latent Variable Names
-  if (latent) v_names <- c(v_names, fit$v_names$v_latent)
-
-  # Error Variable Names
-  if (errors) v_names <- c(v_names, fit$v_names$v_residual)
-
-  v_names <- paste0(v_names, "_FS")
+  v_names <- factor_score_names(fit, latent = latent, errors = errors)
 
   fit$Coefficients$factor_score_se[v_names]
 }
@@ -1204,6 +1213,25 @@ get_model_names <- function(m,
     }
 
   fit$v_names
+}
+
+#' Names of factor scores in a simstandard object
+#'
+#' Errors of observed variables that are not indicators have no factor
+#' scores, so they are left out.
+#' @param fit A `simstandard` object
+#' @param latent Include factor scores of latent variables
+#' @param errors Include factor scores of disturbances and errors
+#' @noRd
+factor_score_names <- function(fit, latent = TRUE, errors = FALSE) {
+  v_names <- character(0)
+  if (latent) v_names <- c(v_names, fit$v_names$v_factor_score)
+  if (errors) {
+    v_names <- c(v_names,
+                 fit$v_names$v_factor_score_disturbance,
+                 fit$v_names$v_factor_score_error)
+  }
+  v_names
 }
 
 #' Affix a prefix and/or suffix to a vector, but not if the vector is empty

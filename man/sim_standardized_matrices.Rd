@@ -12,7 +12,12 @@ sim_standardized_matrices(m, max_iterations = 100, composite_threshold = NULL)
 \item{max_iterations}{Maximum number of iterations before the algorithm fails}
 
 \item{composite_threshold}{Loadings with absolute values less
-than this threshold will not be counted as composite indicators}
+than this threshold will not be counted as composite indicators.
+For a higher-order factor, the threshold applies at each level: an
+observed variable counts toward the higher-order composite only if its
+loading on its lower-order factor, and that factor's loading on the
+higher-order factor, both meet the threshold. Defaults to `NULL`
+(all indicators count).}
 }
 \value{
 list of path and covariance coefficients
