@@ -18,3 +18,4 @@ vignettes/*.pdf
 .DS_Store
 *.utf8.md
 docs
+vignettes/*_files/
