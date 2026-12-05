@@ -1,0 +1,239 @@
+# simstandard Conventions
+
+The rules simstandard follows, so that new functions look and behave like
+the existing ones. Each rule has an ID (e.g., ARG-2) that commits, NEWS
+entries, and reviews can refer to.
+
+**Keeping this document current**
+
+* A change that sets or changes a convention updates this file in the same
+  commit.
+* Rules marked *Checked* are enforced by tests. Others rely on review.
+  Prefer adding a check over adding prose.
+* Before each CRAN release, review this file against the code (see
+  `dev/priorities.md`).
+* Known departures from a rule are listed under [Open
+  inconsistencies](#open-inconsistencies) until they are fixed or accepted
+  as exceptions.
+
+## New-function checklist
+
+For a new exported function:
+
+- [ ] Arguments follow [ARG](#arguments): first argument, shared names, defaults
+- [ ] Accepts lavaan syntax or a `simstandard` object where it takes a model ([ARG-3](#arguments))
+- [ ] Generated variable names follow [MOD-4](#models-and-generated-variables)
+- [ ] Return value follows [RET](#return-values)
+- [ ] Help page: description, every argument with its default, `@return`, examples that run ([DOC](#documentation))
+- [ ] Listed in `_pkgdown.yml` (once the reference index is grouped) and in the tutorial vignette if users need it
+- [ ] Placed under a descriptive heading in its file ([CODE-4](#code))
+- [ ] Tests, including each warning and error message and at least one numerical check ([TEST](#tests))
+- [ ] NEWS entry ([NEWS](#news))
+
+---
+
+## Arguments
+
+**ARG-1: The first argument names what the function takes.**
+`m` for a model (lavaan syntax as a single string, or a `simstandard`
+object; see ARG-3); `d` for a data frame of observed scores; `fit` for a
+fitted `lavaan` object. Functions that add columns to data (`add_*()`)
+take `d` first and `m` second, so they work in a pipe.
+*Why:* the name tells users what to pipe in.
+
+**ARG-2: The same idea has the same name, and the same default, everywhere.**
+
+| Idea | Name | Default |
+|---|---|---|
+| Model | `m` | none |
+| Data frame of observed scores | `d` | none |
+| Number of simulated cases | `n` | `1000` |
+| Include observed variables | `observed` | `TRUE` |
+| Include latent variables | `latent` | `TRUE` in `sim_standardized()` and the `get_factor_score_*()` functions; `FALSE` in `get_model_implied_correlations()` |
+| Include errors and disturbances | `errors` | `TRUE` in `sim_standardized()`; `FALSE` elsewhere |
+| Include factor scores | `factor_scores` | `FALSE` |
+| Include composite scores | `composites` | `FALSE` |
+| Mean and *SD* of the observed scores' metric | `mu`, `sigma` | `0`, `1` |
+| Text appended to new score names | `names_suffix` | `"_FS"` or `"_Composite"` (MOD-4) |
+| Return the observed scores with the new scores | `keep_observed_scores` | `TRUE` |
+| Iterations before `sim_standardized_matrices()` gives up | `max_iterations` | `100` |
+| Smallest loading counted as a composite indicator | `composite_threshold` | `NULL` (all loadings) |
+
+The include switches (`observed`, `latent`, `errors`, `factor_scores`,
+`composites`) mean the same thing wherever they appear. Their defaults
+differ on purpose: a simulated data set shows the whole model, while a
+correlation matrix or coefficient table shows only what is usually
+reported.
+
+**ARG-3: A function that takes a model accepts lavaan syntax or the output
+of `sim_standardized_matrices()`**, detected with
+`inherits(m, "simstandard")`, so the matrices are computed once and
+reused. *Why:* the solver iterates, and users often call several `get_*()`
+functions on one model.
+
+**ARG-4: `...` passes arguments to `sim_standardized_matrices()`**, and the
+help page says so with the function name in backticks.
+
+## Models and generated variables
+
+**MOD-1: Supported lavaan syntax is `=~` (loadings), `~` (regressions),
+and `~~` (covariances between different variables).** Unsupported syntax
+is an error that names the problem, never silently ignored. Variances
+(`x ~~ x`) and formative factors (`<~`) are errors now; intercepts,
+thresholds, scaling factors, and equality constraints are listed in the
+Details of each help page as unsupported. *Checked* (variances, `<~`).
+
+**MOD-2: Every variable has a variance of 1.** Variances of residuals are
+solved for, never set by the user (MOD-1).
+
+**MOD-3: Unset parameters are 0, with a warning that lists them in lavaan
+syntax.** Standardized values outside −1 to 1 get a warning that lists
+them. Each warning lists every offending parameter, one per line, with a
+singular or plural lead sentence. *Checked.*
+
+**MOD-4: Generated variables are named from the variable they belong to.**
+
+| Variable | Name |
+|---|---|
+| Error of an observed endogenous variable `x` | `e_x` |
+| Disturbance of a latent endogenous variable `X` | `d_X` |
+| Factor score of `X` | `X_FS` |
+| Composite score of `X` | `X_Composite` |
+| Lower and upper confidence bounds of a score `S` | `S_LB`, `S_UB` |
+
+Internal name vectors of residuals (`v_error`, `v_disturbance`,
+`v_error_y`) are named by the variable they belong to, so that
+`v_error["x"]` is `"e_x"`. Prefixes and suffixes are added with
+`str_affix()`, which returns `character(0)` for empty input.
+
+**MOD-5: Variables are ordered observed, latent, residuals (disturbances,
+then errors), factor scores, composite scores**, in matrices and data
+frames alike. Within each group, the order is the order of first
+appearance in the model syntax.
+
+## Return values
+
+**RET-1: Each kind of function returns one kind of object.**
+
+| Function | Returns |
+|---|---|
+| `sim_standardized()` | tibble |
+| `add_factor_scores()`, `add_composite_scores()` | data frame (the class of `d` is not kept) |
+| `sim_standardized_matrices()` | list of class `simstandard` |
+| `get_model_implied_correlations()`, `get_factor_score_coefficients()` | matrix with dimnames |
+| `get_factor_score_validity()`, `get_factor_score_validity_se()` | named numeric vector |
+| `get_model_names()` | named list of character vectors |
+| `fixed2free()`, `model_complete()`, `matrix2lavaan()` | one string of lavaan syntax, lines separated by `"\n"` |
+| `lav2ram()` | list of matrices `A`, `S`, and `F` |
+
+**RET-2: The structure of a `simstandard` object is public.** Its elements
+(`RAM_matrices`, `Correlations`, `Coefficients`, `lavaan_models`,
+`v_names`, `iterations`) and their sub-elements are used in user code and
+the tutorial. Add elements freely; renaming or removing one is a breaking
+change that needs a NEWS entry under NEWS-1's first heading.
+
+**RET-3: Class checks use `inherits()`**, not `"x" %in% class(x)`.
+
+**RET-4: Matrices are subset with `drop = FALSE`** wherever a model can
+have a single variable of a kind (one indicator, one latent variable, one
+residual).
+
+## Documentation
+
+**DOC-1: Every argument is documented** with its accepted values and
+default.
+
+**DOC-2: The title says what the function does; the description adds a
+sentence or two.** Anything with several steps, or a list of supported and
+unsupported syntax (MOD-1), goes in Details.
+
+**DOC-3: Every exported function has examples that run**, using models
+with realistic standardized values. Examples call simstandard functions
+without `library(simstandard)` and call other packages with `pkg::fun()`,
+guarded with `requireNamespace()` for Suggests.
+
+**DOC-4: Non-ASCII characters are written as `\u` escapes in R code.**
+Roxygen comments may contain UTF-8.
+
+**DOC-5: The method is cited.** Help pages for functions that compute
+factor scores, composite scores, or the standardized solution cite
+Schneider (2013) <doi:10.1177/0734282913478046> under `@references`.
+
+**DOC-6: The tutorial vignette and help pages agree.** When the vignette
+shows a function's arguments or output, a change to them updates the
+vignette in the same commit.
+
+## Tests
+
+**TEST-1: Tests live in `tests/testthat/test-<topic>.R`**, one file per
+exported function or close family (e.g., `test-factor-scores.R`).
+
+**TEST-2: Each warning and error message has a test that matches its
+text**, and each argument has a test.
+
+**TEST-3: Tests check values, not just silence.** A test of a computation
+compares the result with a value known from the model (e.g., the
+model-implied correlation of two indicators is the product of their
+loadings), not only `expect_silent()`. Simulation tests set a seed with
+`withr::local_seed()` or `set.seed()` and use a tolerance suited to `n`.
+
+**TEST-4: Suggested packages are skipped when missing**
+(`skip_if_not_installed()`).
+
+**TEST-5: Check cadence.** Targeted tests after each change; the full
+`R CMD check --as-cran` before a push or a CRAN submission.
+
+## Code
+
+**CODE-1:** tidyverse style, roxygen2 with markdown.
+
+**CODE-2: Errors, warnings, and messages** use `stop()`, `warning()`, and
+`message()` with `call. = FALSE`, and say what is wrong and how to fix it,
+listing the offending parameters in lavaan syntax (MOD-3). (Whether to
+move to cli, as apa7 did, is an open decision; see `dev/priorities.md`.)
+
+**CODE-3: Packages used in package code are in Imports**, called with
+`pkg::fun()`. Packages used only in examples, tests, and the vignette are
+in Suggests. Matrix algebra uses base R.
+
+**CODE-4: Each file in `R/` is organized under descriptive headings**,
+written as RStudio sections (`# Heading ----`). A heading names what its
+functions do (e.g., `# Factor and composite scores ----`), not the kind of
+function. Exported functions come first, followed by the internal
+functions they use.
+
+**CODE-5: Internal functions are documented with `@noRd`** (or
+`@keywords internal` when a help page is wanted) and are not exported.
+
+## NEWS
+
+**NEWS-1:** Entries for a version go under these headings, in this order,
+leaving out empty ones: "Changes that can affect existing code", "New
+functions", "Other improvements", "Bug fixes".
+
+**NEWS-2:** An entry says what changed, what happened before, and how to
+get the old behavior if it changed.
+
+---
+
+## Open inconsistencies
+
+Each needs a decision: fix it, or record it as an exception to the rule.
+Found while drafting this document on 2026-12-05.
+
+| # | Rule | Departure | Suggested resolution |
+|---|---|---|---|
+| 1 | CODE-3 | `fixed2free()` and `matrix2lavaan()` call `dplyr` and `tidyr`, which are in Suggests. `sim_standardized_matrices()` calls `fixed2free()`, so every core function needs them. | Rewrite both in base R (keeps Imports small), or move `dplyr` and `tidyr` to Imports. |
+| 2 | ARG-3 | `sim_standardized()`, `model_complete()`, `add_factor_scores()`, and `add_composite_scores()` accept only lavaan syntax. | Accept a `simstandard` object through a shared internal helper, also used by the `get_*()` functions. |
+| 3 | ARG-4 | `sim_standardized()`, `add_factor_scores()`, and `add_composite_scores()` document `...` as passed to "simstandardized_matrices". | Fix the name and put it in backticks. |
+| 4 | ARG-2 | `add_factor_scores()` uses `CI` and `p` for the confidence interval; apa7 uses `ci = .95` for the same idea. | Decide on one name (e.g., `ci`), and deprecate the old ones with a warning if changed. |
+| 5 | ARG-1 | `matrix2lavaan()` has no data or model first argument (`measurement_model`, `structural_model`, `covariances`). | Accept as an exception: it builds a model rather than taking one. |
+| 6 | RET-1 | `sim_standardized()` returns a tibble but `add_*()` return a data frame. | Decide whether `add_*()` keep the class of `d`. |
+| 7 | RET-3 | `"simstandard" %in% class(m)` and `"matrix" %in% class(m)` in `R/main.R`. | Use `inherits()`. |
+| 8 | DOC-3 | Every example calls `library(simstandard)`; `lav2ram()` has no example. | Drop the `library()` calls; add a `lav2ram()` example guarded for speed. |
+| 9 | DOC-5 | No help page has `@references`. | Add Schneider (2013) to the functions that compute scores or the solution. |
+| 10 | TEST-1 | All tests are in `tests/testthat/testthat.R`. | Split into `test-*.R` files; several tests share a name ("add_factor_scores and add_composite_scores" appears three times). |
+| 11 | TEST-3 | Most tests use only `expect_silent()`, which let the `composite_threshold` and `errors = TRUE` bugs through. | Add value checks (see `dev/priorities.md`). |
+| 12 | CODE-2 | Errors and warnings use `stop(paste0(...))` without `call. = FALSE`. | Add `call. = FALSE`, or move to cli. |
+| 13 | CODE-4 | All code is in `R/main.R`, with headings only inside `sim_standardized_matrices()`. | Split by topic (simulation, scores, syntax helpers, `get_*()`), in a commit that changes nothing else, listed in `.git-blame-ignore-revs`. |
+| 14 | NEWS-1 | Past NEWS entries are flat lists without headings. | Use the headings from 0.7.0 on; leave older entries as they are. |

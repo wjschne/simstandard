@@ -1,0 +1,78 @@
+# simstandard Development Priorities
+
+Working checklist for simstandard development. Check items off (`- [x]`) as they are finished, and add new items under the right section. Keep finished items in place until the next release, then move them to the **Done** section (and to NEWS.md).
+
+Last reviewed: 2026-12-05
+
+## Before the next CRAN release (0.7.0)
+
+- [ ] Confirm the version on CRAN and the last submission (NEWS.md ends at 0.6.3, `CRAN-RELEASE` refers to the 2021-05-07 submission, and `cran-comments.md` reports a check of 0.6.4). Delete `CRAN-RELEASE` once the 0.6.x release is tagged; `devtools::submit_cran()` now writes `CRAN-SUBMISSION`.
+- [ ] Commit the work in progress: the `DESCRIPTION` reformatting, the named residual vectors and solver comments in `R/main.R`, and the move of the tutorial from `.Rmd` to `.qmd`. The named vectors change what `get_model_names()` returns (its vectors now have names), so add a NEWS entry.
+- [x] Fix the bugs below marked *release blocker* (done 2026-12-05).
+- [ ] Resolve CONVENTIONS open inconsistency 1 (`dplyr` and `tidyr` used in package code but listed in Suggests). `R CMD check` with only hard dependencies installed would fail.
+- [ ] Finish the Quarto vignette: set `VignetteBuilder: quarto` and add `quarto` to Suggests (the engine is `quarto::html` but `DESCRIPTION` still says `knitr`); add `^vignettes/.*_files$` and the rendered `vignettes/simstandard_tutorial.html` to `.Rbuildignore`; check that `ModelFigure*` images still render.
+- [ ] Decide whether `fixdocs.R` (PNG-to-SVG renaming for pkgdown) is still needed with the Quarto vignette; it has a bug (`seq_len(newsrc)` should be `seq_along(newsrc)`). Delete it if not.
+- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Drafted 2026-12-05 with 14 open.
+- [ ] Update `DESCRIPTION`: "standardized loading" should be "standardized loadings"; run `devtools::document()` to update `RoxygenNote`; check that `R (>= 3.5.0)` still matches the dependencies.
+- [ ] NEWS.md: entries for everything since 0.6.3, under the NEWS-1 headings.
+- [ ] Run `R CMD check --as-cran` locally with 0 errors, 0 warnings, and 0 notes.
+- [ ] Run `devtools::check_win_devel()` and the rhub checks (`.github/workflows/rhub.yaml`).
+- [ ] Run `spelling::spell_check_package()` and `urlchecker::url_check()`.
+- [ ] Rebuild the README and the pkgdown site (the workflow deploys it).
+- [ ] Rewrite `cran-comments.md` (it lists R 4.0.3 and Travis CI).
+
+## Bugs
+
+- [x] *Release blocker.* (done 2026-12-05: applied to direct loadings at each level; a threshold that leaves a factor with no indicators is an error; tests in `test-composite-threshold.R`) `composite_threshold` in `sim_standardized_matrices()` is documented but never used: with `composite_threshold = 0.3`, an indicator loading 0.1 is still in the composite (checked 2026-12-05). Apply it in the `A_composite` loop (absolute loading, per MOD and the help text), and decide how it applies to indicators of higher-order factors. The existing test only checks `expect_silent()`; add a value test.
+- [x] *Release blocker.* (done 2026-12-05: `v_factor_score_error` now omits errors of non-indicators, and the `get_factor_score_*()` functions build names with the internal `factor_score_names()`; tests in `test-factor-score-errors.R`) `errors = TRUE` fails in `get_factor_score_coefficients()` ("subscript out of bounds") and returns `NA` in `get_factor_score_validity()` and `get_factor_score_validity_se()` when the model has an observed endogenous variable that is not an indicator (e.g., `y ~ 0.5 * A`): those functions ask for `e_y_FS`, which is never computed. `get_model_names()$v_factor_score_error` lists the same missing names. Build the names from the columns that exist, or compute the missing ones.
+- [x] (done 2026-12-05, with the `composite_threshold` fix) `find_observed_indicators()` tested `length(latent_indicators > 0)`; it works by accident. Should be `length(latent_indicators) > 0`.
+- [ ] The convergence error in `sim_standardized_matrices()` finds the offending variables with `diag(S) == 0.00000001`, so it names none when the loop stops for another reason (e.g., `max_iterations = 0`). Report the variables whose implied variance is not 1.
+- [x] `fixed2free()` used `.data$` inside `tidyr::unite()` (deprecated in tidyselect 1.2; done 2026-12-05). It may still print a `summarise()` grouping message; that goes away if it is rewritten in base R (CONVENTIONS 1).
+
+## Code and API consistency
+
+From the open inconsistencies in `dev/CONVENTIONS.md`.
+
+- [ ] One internal helper that turns `m` into a `simstandard` object (ARG-3), used by every function that takes a model (CONVENTIONS 2).
+- [ ] Decide on `CI`/`p` vs. `ci` in `add_factor_scores()` (CONVENTIONS 4).
+- [ ] Decide whether `add_*()` keep the class of `d` (CONVENTIONS 6).
+- [ ] `inherits()` for class checks (CONVENTIONS 7).
+- [ ] Decide on cli for errors and warnings, as in apa7 (CONVENTIONS 12). It would add an Import; the alternative is `call. = FALSE` throughout.
+- [ ] Replace `tidyr::gather()` (superseded) in `matrix2lavaan()`, or rewrite it in base R with `fixed2free()`.
+- [ ] Decide whether to keep re-exporting `%>%` (and the `magrittr` Import) or use the native pipe internally and require R >= 4.1. Dropping the re-export would break users who rely on `simstandard::"%>%"`, so it needs a NEWS entry.
+- [ ] `str_affix()` can become `paste0(..., recycle0 = TRUE)` if R >= 4.0.1 is required.
+- [ ] Split `R/main.R` by topic (CONVENTIONS 13), after the bug fixes, in a commit that changes nothing else.
+
+## Tests
+
+- [ ] Split `tests/testthat/testthat.R` into `test-*.R` files and give tests unique names (CONVENTIONS 10).
+- [ ] Value tests (CONVENTIONS 11): implied correlations equal products of paths; residual variances make every variance 1; factor score validity matches a closed form for a one-factor model; simulated correlations are close to `R` for large `n` with a seed; `add_factor_scores()` CI bounds equal the score ± *z* × *SE* × `sigma`.
+- [ ] Tests for single-variable cases that rely on `drop = FALSE` (RET-4): one indicator, one latent variable, a model with only observed variables.
+- [ ] Tests for each warning and error message by text (TEST-2), including the plural forms.
+
+## Documentation
+
+- [ ] Examples without `library(simstandard)`, and an example for `lav2ram()` (CONVENTIONS 8).
+- [ ] `@references` to Schneider (2013) (CONVENTIONS 9).
+- [ ] Typos: "e.g,." (twice), "simstandardized_matrices" (three times), "varibles", "matricx", "alternataly", "with as the first column".
+- [ ] `sim_standardized_matrices()` and `lav2ram()`: describe the returned list element by element.
+- [ ] Group the pkgdown reference index in `_pkgdown.yml` (simulation; scores; model syntax; model properties).
+- [ ] Decide whether to move `README.Rmd` to `README.qmd`, as in apa7.
+
+## Ideas / backlog
+
+- [ ] Means and intercepts (`y ~ 1`) so that simulated data can have a metric other than *z*-scores without rescaling afterward.
+- [ ] Ordinal indicators through thresholds (`|`).
+- [ ] Accept a fitted `lavaan` object in `sim_standardized()` (simulate from its standardized solution, via `lav2ram()`).
+- [ ] A `print()` method for `simstandard` objects that summarizes the model instead of printing every matrix.
+- [ ] A `seed` argument, or document `set.seed()` in the examples, for reproducible simulations.
+
+<!-- New ideas go here until they get a priority -->
+
+## Done
+
+<!-- Move finished items here at release time -->
+
+### 0.6.3 (on CRAN, 2021-05)
+
+- [x] `get_factor_score_validity_se()` and `get_model_names()` (see NEWS.md)

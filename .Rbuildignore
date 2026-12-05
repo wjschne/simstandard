@@ -18,3 +18,5 @@
 ^fixdocs.R$
 ^\.github$
 ^CITATION\.cff$
+^dev$
+^CLAUDE\.md$
