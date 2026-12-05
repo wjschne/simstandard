@@ -20,3 +20,5 @@
 ^CITATION\.cff$
 ^dev$
 ^CLAUDE\.md$
+^vignettes/.*_files$
+^vignettes/.*\.html$

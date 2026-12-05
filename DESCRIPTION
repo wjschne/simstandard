@@ -28,12 +28,13 @@ Suggests:
     forcats,
     ggplot2,
     knitr,
+    quarto,
     rmarkdown,
     stringr,
     testthat,
     tidyr
 VignetteBuilder: 
-    knitr
+    quarto
 Encoding: UTF-8
 Language: en-US
 Config/roxygen2/version: 8.1.2
