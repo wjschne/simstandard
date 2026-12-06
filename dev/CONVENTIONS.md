@@ -194,7 +194,9 @@ move to cli, as apa7 did, is an open decision; see `dev/priorities.md`.)
 
 **CODE-3: Packages used in package code are in Imports**, called with
 `pkg::fun()`. Packages used only in examples, tests, and the vignette are
-in Suggests. Matrix algebra uses base R.
+in Suggests. Package code uses base R where it is short to write (matrix
+algebra, reshaping and pasting syntax), so that Imports stay at lavaan,
+mvtnorm, tibble, stats, and magrittr (for the `%>%` re-export).
 
 **CODE-4: Each file in `R/` is organized under descriptive headings**,
 written as RStudio sections (`# Heading ----`). A heading names what its
@@ -221,15 +223,18 @@ get the old behavior if it changed.
 Each needs a decision: fix it, or record it as an exception to the rule.
 Found while drafting this document on 2026-12-05.
 
+Resolved on 2026-12-05: 1 (`fixed2free()` and `matrix2lavaan()` rewritten
+in base R, with output pinned by `tests/testthat/test-syntax.R`; dplyr and
+tidyr stay in Suggests for the vignette, and purrr and rlang left Imports).
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 1 | CODE-3 | `fixed2free()` and `matrix2lavaan()` call `dplyr` and `tidyr`, which are in Suggests. `sim_standardized_matrices()` calls `fixed2free()`, so every core function needs them. | Rewrite both in base R (keeps Imports small), or move `dplyr` and `tidyr` to Imports. |
 | 2 | ARG-3 | `sim_standardized()`, `model_complete()`, `add_factor_scores()`, and `add_composite_scores()` accept only lavaan syntax. | Accept a `simstandard` object through a shared internal helper, also used by the `get_*()` functions. |
 | 3 | ARG-4 | `sim_standardized()`, `add_factor_scores()`, and `add_composite_scores()` document `...` as passed to "simstandardized_matrices". | Fix the name and put it in backticks. |
 | 4 | ARG-2 | `add_factor_scores()` uses `CI` and `p` for the confidence interval; apa7 uses `ci = .95` for the same idea. | Decide on one name (e.g., `ci`), and deprecate the old ones with a warning if changed. |
 | 5 | ARG-1 | `matrix2lavaan()` has no data or model first argument (`measurement_model`, `structural_model`, `covariances`). | Accept as an exception: it builds a model rather than taking one. |
 | 6 | RET-1 | `sim_standardized()` returns a tibble but `add_*()` return a data frame. | Decide whether `add_*()` keep the class of `d`. |
-| 7 | RET-3 | `"simstandard" %in% class(m)` and `"matrix" %in% class(m)` in `R/main.R`. | Use `inherits()`. |
+| 7 | RET-3 | `"simstandard" %in% class(m)` in the `get_*()` functions (`check_matrix2lavaan()` was fixed on 2026-12-05). | Use `inherits()`. |
 | 8 | DOC-3 | Every example calls `library(simstandard)`; `lav2ram()` has no example. | Drop the `library()` calls; add a `lav2ram()` example guarded for speed. |
 | 9 | DOC-5 | No help page has `@references`. | Add Schneider (2013) to the functions that compute scores or the solution. |
 | 10 | TEST-1 | All tests are in `tests/testthat/testthat.R`. | Split into `test-*.R` files; several tests share a name ("add_factor_scores and add_composite_scores" appears three times). |

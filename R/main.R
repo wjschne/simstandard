@@ -571,7 +571,6 @@ sim_standardized <- function(
 #' @export
 #' @param m Structural model represented by lavaan syntax
 #' @return character string representing lavaan model
-#' @importFrom rlang .data
 #' @examples
 #' library(simstandard)
 #' # lavaan model with fixed parameters
@@ -583,16 +582,27 @@ sim_standardized <- function(
 #' m_free <- fixed2free(m)
 #' cat(m_free)
 fixed2free <- function(m) {
-  m %>%
-    lavaan::lavaanify(fixed.x = FALSE) %>%
-    dplyr::filter(.data$lhs != .data$rhs) %>%
-    dplyr::group_by(.data$lhs, .data$op) %>%
-    dplyr::summarise(rhs = paste(.data$rhs, collapse = " + ")) %>%
-    dplyr::arrange(dplyr::desc(.data$op)) %>%
-    tidyr::unite("l", "lhs", "op", "rhs", sep = " ") %>%
-    dplyr::pull(.data$l) %>%
-    paste(collapse = "\n")
+  pt <- lavaan::lavaanify(m, fixed.x = FALSE)
+  pt <- pt[pt$lhs != pt$rhs, c("lhs", "op", "rhs")]
+  if (nrow(pt) == 0) return("")
 
+  # One line per left-hand side and operator: covariances, then
+  # regressions, then loadings; left-hand sides in C-locale order
+  lines <- unique(pt[, c("lhs", "op")])
+  lines <- lines[order(lines$op, lines$lhs,
+                       decreasing = c(TRUE, FALSE),
+                       method = "radix"), ]
+
+  rhs <- mapply(
+    function(lhs, op) {
+      paste(pt$rhs[pt$lhs == lhs & pt$op == op], collapse = " + ")
+    },
+    lines$lhs,
+    lines$op,
+    USE.NAMES = FALSE
+  )
+
+  paste(lines$lhs, lines$op, rhs, collapse = "\n")
 }
 
 
@@ -839,73 +849,30 @@ matrix2lavaan <- function(
 
   # Measurement model ----
   if (!is.null(measurement_model)) {
-
-
     measurement_model <- check_matrix2lavaan(
       m = measurement_model,
       mname = "Measurement model")
 
-    testcol_m <- colnames(measurement_model)[1]
-    lav_m <- measurement_model %>%
-      dplyr::rename(Test = !!testcol_m) %>%
-      tidyr::gather(key = "Construct",
-                    value = "Loading",
-                    -1,
-                    factor_key = TRUE) %>%
-      dplyr::filter(.data$Loading != 0) %>%
-      dplyr::mutate(
-        model = paste0(.data$Loading, " * ", .data$Test)) %>%
-      dplyr::group_by(.data$Construct) %>%
-      dplyr::summarise(
-        model = paste0(
-          .data$model,
-          collapse = " + ")) %>%
-      dplyr::summarise(
-        model = paste0(
-          .data$Construct,
-          " =~ ",
-          .data$model,
-          collapse = "\n")) %>%
-      dplyr::pull(.data$model)
-
+    # One line per latent variable (column)
+    lav_m <- coefficients2lavaan(measurement_model,
+                                 op = "=~",
+                                 lhs = "columns")
   }
 
   # Structural model ----
   if (!is.null(structural_model)) {
-
     structural_model <- check_matrix2lavaan(
       m = structural_model,
       mname = "Structural model")
 
-    testcol_s <- colnames(structural_model)[1]
-    lav_s <- structural_model %>%
-      dplyr::rename(Criterion = !!testcol_s) %>%
-      tidyr::gather(key = "Predictor",
-                    value = "Coefficient",
-                    -1,
-                    factor_key = TRUE) %>%
-      dplyr::filter(.data$Coefficient != 0) %>%
-      dplyr::mutate(
-        model = paste0(.data$Coefficient, " * ", .data$Predictor)) %>%
-      dplyr::group_by(.data$Criterion) %>%
-      dplyr::summarise(
-        model = paste0(
-          .data$model,
-          collapse = " + ")) %>%
-      dplyr::summarise(
-        model = paste0(
-          .data$Criterion,
-          " ~ ",
-          .data$model,
-          collapse = "\n")) %>%
-      dplyr::pull(.data$model)
-
+    # One line per criterion (row)
+    lav_s <- coefficients2lavaan(structural_model,
+                                 op = "~",
+                                 lhs = "rows")
   }
 
   # Covariances ----
   if (!is.null(covariances)) {
-
-
     covariances <- check_matrix2lavaan(
       m = covariances,
       mname = "Covariances")
@@ -914,36 +881,20 @@ matrix2lavaan <- function(
     rownames(mcovariances) <- colnames(mcovariances)
     if (!isSymmetric(mcovariances)) stop("covariances must be symmetric.")
 
+    # Keep the lower triangle, and the diagonal where it is not 1
     for (j in seq(2, ncol(covariances))) {
       for (i in seq_len(nrow(covariances))) {
         if (i + 1 < j) covariances[i, j] <- NA
-        if (i + 1 == j & covariances[i, j] == 1) covariances[i, j] <- NA
+        if (i + 1 == j && isTRUE(covariances[i, j] == 1)) {
+          covariances[i, j] <- NA
+        }
       }
     }
 
-    testcol_covariances <- colnames(covariances)[1]
-    lav_c <- covariances %>%
-      dplyr::rename(Test = !!testcol_covariances) %>%
-      tidyr::gather(key = "Construct",
-                    value = "Coefficient",
-                    -1,
-                    factor_key = TRUE) %>%
-      dplyr::filter(!is.na(.data$Coefficient)) %>%
-      dplyr::filter(.data$Coefficient != 0) %>%
-      dplyr::mutate(
-        model = paste0(.data$Coefficient, " * ", .data$Test)) %>%
-      dplyr::group_by(.data$Construct) %>%
-      dplyr::summarise(
-        model = paste0(
-          .data$model,
-          collapse = " + ")) %>%
-      dplyr::summarise(
-        model = paste0(
-          .data$Construct,
-          " ~~ ",
-          .data$model,
-          collapse = "\n")) %>%
-      dplyr::pull(.data$model)
+    # One line per column
+    lav_c <- coefficients2lavaan(covariances,
+                                 op = "~~",
+                                 lhs = "columns")
   }
 
   paste(lav_m, lav_s, lav_c, sep = "\n")
@@ -999,35 +950,95 @@ lav2ram <- function(fit) {
 #' @usage NULL
 check_matrix2lavaan <- function(m, mname) {
 
-  if ("matrix" %in% class(m)) {
+  if (inherits(m, "matrix")) {
     if (is.null(rownames(m))) stop(paste(mname, "must have row names."))
     if (is.null(colnames(m))) stop(paste(mname, "must have column names."))
-    m <- as.data.frame(m) %>%
-      tibble::rownames_to_column(var = "Test")
+    m <- rownames_to_first_column(as.data.frame(m))
   }
 
-  if (!("data.frame" %in% class(m))) {
+  if (!inherits(m, "data.frame")) {
     stop(
       paste(mname, "must be a data.frame, tibble, or matrix."))
   }
 
-  if (!(purrr::map_chr(m[, 1, drop = FALSE],
-                       class) %in% c("character", "factor"))) {
-    if (any(rownames(m) == as.character(seq_len(length(
-      rownames(m)
-    ))))) {
+  if (!inherits(m[[1]], c("character", "factor"))) {
+    if (any(rownames(m) == as.character(seq_len(nrow(m))))) {
       stop(
         paste(mname,
               paste0("must either have indicator variable names ",
                      "in the first column or as rownames of the data.frame."))
       )
-    } else
-      m <-
-        tibble::rownames_to_column(m, var = "Test")
-
+    } else {
+      m <- rownames_to_first_column(m)
+    }
   }
 
   m
+}
+
+#' Move row names to a first column named Test
+#'
+#' @param m A data.frame
+#' @noRd
+rownames_to_first_column <- function(m) {
+  m <- as.data.frame(m)
+  d <- data.frame(Test = rownames(m), stringsAsFactors = FALSE)
+  d <- cbind(d, m)
+  rownames(d) <- NULL
+  d
+}
+
+#' Write lavaan syntax from a table of coefficients
+#'
+#' Turns a data.frame whose first column names the row variables and whose
+#' other columns hold coefficients into lavaan syntax, one line per left-hand
+#' side. Coefficients that are 0 or `NA` are left out.
+#'
+#' @param d A data.frame from `check_matrix2lavaan()`
+#' @param op The lavaan operator (`"=~"`, `"~"`, or `"~~"`)
+#' @param lhs `"columns"` if the column variables are on the left-hand side
+#' (in column order), or `"rows"` if the row variables are (in the order of
+#' factor levels, or in C-locale order for character names)
+#' @return A single string, or `character(0)` if every coefficient is 0
+#' @noRd
+coefficients2lavaan <- function(d, op, lhs = c("columns", "rows")) {
+  lhs <- match.arg(lhs)
+  row_names <- d[[1]]
+  col_names <- colnames(d)[-1]
+  values <- d[, -1, drop = FALSE]
+
+  # Long format, column by column
+  long <- data.frame(
+    row = rep(as.character(row_names), times = length(col_names)),
+    col = rep(col_names, each = nrow(d)),
+    value = unlist(values, use.names = FALSE),
+    stringsAsFactors = FALSE
+  )
+  long <- long[!is.na(long$value) & long$value != 0, ]
+  if (nrow(long) == 0) return(character(0))
+
+  if (lhs == "columns") {
+    long$lhs <- long$col
+    long$term <- paste0(long$value, " * ", long$row)
+    lhs_order <- col_names
+  } else {
+    long$lhs <- long$row
+    long$term <- paste0(long$value, " * ", long$col)
+    lhs_order <- if (is.factor(row_names)) {
+      levels(row_names)
+    } else {
+      sort(unique(long$row), method = "radix")
+    }
+  }
+  lhs_order <- lhs_order[lhs_order %in% long$lhs]
+
+  rhs <- vapply(
+    lhs_order,
+    function(v) paste0(long$term[long$lhs == v], collapse = " + "),
+    character(1),
+    USE.NAMES = FALSE
+  )
+  paste0(lhs_order, " ", op, " ", rhs, collapse = "\n")
 }
 
 
