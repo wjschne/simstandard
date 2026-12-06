@@ -10,15 +10,17 @@ add_factor_scores(
   m,
   mu = 0,
   sigma = 1,
-  CI = FALSE,
-  p = 0.95,
+  ci = NULL,
   names_suffix = "_FS",
   keep_observed_scores = TRUE,
-  ...
+  ...,
+  CI,
+  p
 )
 }
 \arguments{
-\item{d}{A data.frame with observed data in standardized form (i.e, z-scores)}
+\item{d}{A data.frame, tibble, or matrix with observed data in
+standardized form (i.e, z-scores)}
 
 \item{m}{A character string with lavaan model}
 
@@ -28,22 +30,24 @@ will also have this mean. Defaults to 0.}
 \item{sigma}{Population standard deviation of the observed scores.
 Factor scores will also have this standard deviation. Defaults to 1.}
 
-\item{CI}{Add confidence intervals? Defaults to `FALSE`. If `TRUE`,
-for each factor score, a lower and upper bound of the confidence
-interval is created. For example, the lower bound of factor
-score `X` is `X_LB`, and the upper bound is `X_UB`.}
-
-\item{p}{confidence interval proportion. Defaults to 0.95}
+\item{ci}{Confidence level of an interval around each factor score
+(e.g., `.95`), or `NULL` (the default) for no interval. `TRUE` means
+`.95`. The lower bound of factor score `X` is `X_LB`, and the upper bound
+is `X_UB`.}
 
 \item{names_suffix}{A character string added to each factor score name}
 
 \item{keep_observed_scores}{The observed scores are returned along
 with the factor scores.}
 
-\item{...}{parameters passed to simstandardized_matrices}
+\item{...}{parameters passed to `sim_standardized_matrices()`}
+
+\item{CI, p}{Deprecated. Use `ci` instead: `CI = TRUE, p = .9` is
+`ci = .9`.}
 }
 \value{
-data.frame with observed data and estimated factor scores
+Observed data and estimated factor scores, as a tibble if `d` is a
+tibble, a matrix if `d` is a matrix, and a data.frame otherwise
 }
 \description{
 For each latent variable in a structural model, add an estimated

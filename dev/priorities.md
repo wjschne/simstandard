@@ -12,7 +12,7 @@ Last reviewed: 2026-12-05
 - [x] (done 2026-12-05: both functions rewritten in base R with identical output; purrr and rlang dropped from Imports too) Resolve CONVENTIONS open inconsistency 1 (`dplyr` and `tidyr` used in package code but listed in Suggests). `R CMD check` with only hard dependencies installed would fail.
 - [x] (done 2026-12-05: `R CMD check --as-cran` clean locally, vignette rebuilt; Quarto set up in the R-CMD-check and pkgdown workflows) Finish the Quarto vignette: set `VignetteBuilder: quarto` and add `quarto` to Suggests (the engine is `quarto::html` but `DESCRIPTION` still says `knitr`); add `^vignettes/.*_files$` and the rendered `vignettes/simstandard_tutorial.html` to `.Rbuildignore`; check that `ModelFigure*` images still render.
 - [ ] Decide whether `fixdocs.R` (PNG-to-SVG renaming for pkgdown) is still needed with the Quarto vignette; it has a bug (`seq_len(newsrc)` should be `seq_along(newsrc)`). Delete it if not.
-- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Drafted 2026-12-05 with 14 open; 13 open after 1 was resolved.
+- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Drafted 2026-12-05 with 14 open; 11 open after 1, 4, and 6 were resolved.
 - [ ] Update `DESCRIPTION`: "standardized loading" should be "standardized loadings"; run `devtools::document()` to update `RoxygenNote`; check that `R (>= 3.5.0)` still matches the dependencies.
 - [ ] NEWS.md: entries for everything since 0.6.3, under the NEWS-1 headings.
 - [ ] Run `R CMD check --as-cran` locally with 0 errors, 0 warnings, and 0 notes.
@@ -26,6 +26,7 @@ Last reviewed: 2026-12-05
 - [x] *Release blocker.* (done 2026-12-05: applied to direct loadings at each level; a threshold that leaves a factor with no indicators is an error; tests in `test-composite-threshold.R`) `composite_threshold` in `sim_standardized_matrices()` is documented but never used: with `composite_threshold = 0.3`, an indicator loading 0.1 is still in the composite (checked 2026-12-05). Apply it in the `A_composite` loop (absolute loading, per MOD and the help text), and decide how it applies to indicators of higher-order factors. The existing test only checks `expect_silent()`; add a value test.
 - [x] *Release blocker.* (done 2026-12-05: `v_factor_score_error` now omits errors of non-indicators, and the `get_factor_score_*()` functions build names with the internal `factor_score_names()`; tests in `test-factor-score-errors.R`) `errors = TRUE` fails in `get_factor_score_coefficients()` ("subscript out of bounds") and returns `NA` in `get_factor_score_validity()` and `get_factor_score_validity_se()` when the model has an observed endogenous variable that is not an indicator (e.g., `y ~ 0.5 * A`): those functions ask for `e_y_FS`, which is never computed. `get_model_names()$v_factor_score_error` lists the same missing names. Build the names from the columns that exist, or compute the missing ones.
 - [x] (done 2026-12-05, with the `composite_threshold` fix) `find_observed_indicators()` tested `length(latent_indicators > 0)`; it works by accident. Should be `length(latent_indicators) > 0`.
+- [x] (found and fixed 2026-12-05; tests in `test-add-scores.R`) With two or more factors and cases, `add_factor_scores()` confidence intervals recycled the vector of standard errors down the rows, so some rows used another factor's *SE*. Now `sweep()` applies each factor's *SE* to its own column.
 - [ ] The convergence error in `sim_standardized_matrices()` finds the offending variables with `diag(S) == 0.00000001`, so it names none when the loop stops for another reason (e.g., `max_iterations = 0`). Report the variables whose implied variance is not 1.
 - [x] `fixed2free()` used `.data$` inside `tidyr::unite()` (deprecated in tidyselect 1.2) and could print a `summarise()` grouping message (done 2026-12-05; rewritten in base R).
 
@@ -34,8 +35,9 @@ Last reviewed: 2026-12-05
 From the open inconsistencies in `dev/CONVENTIONS.md`.
 
 - [ ] One internal helper that turns `m` into a `simstandard` object (ARG-3), used by every function that takes a model (CONVENTIONS 2).
-- [ ] Decide on `CI`/`p` vs. `ci` in `add_factor_scores()` (CONVENTIONS 4).
-- [ ] Decide whether `add_*()` keep the class of `d` (CONVENTIONS 6).
+- [x] Decide on `CI`/`p` vs. `ci` in `add_factor_scores()` (CONVENTIONS 4; decided and done 2026-12-05: `ci`, with `CI` and `p` deprecated per ARG-5).
+- [x] Decide whether `add_*()` keep the class of `d` (CONVENTIONS 6; decided and done 2026-12-05: tibble and matrix kept, other data frames give a data.frame).
+- [ ] Remove the deprecated `CI` and `p` arguments of `add_factor_scores()` in the release after 0.7.0 (ARG-5).
 - [ ] `inherits()` for class checks (CONVENTIONS 7; `check_matrix2lavaan()` done 2026-12-05, the `get_*()` functions left).
 - [ ] Decide on cli for errors and warnings, as in apa7 (CONVENTIONS 12). It would add an Import; the alternative is `call. = FALSE` throughout.
 - [x] Replace `tidyr::gather()` (superseded) in `matrix2lavaan()`, or rewrite it in base R with `fixed2free()` (done 2026-12-05, base R).

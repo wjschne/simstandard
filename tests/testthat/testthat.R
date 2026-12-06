@@ -104,7 +104,7 @@ test_that("add_factor_scores and add_composite_scores",
     A =~ 0.5 * A1 + 0.8 * A2 + 0.8 * A3
     "
             d <- data.frame(A1 = 1, A2 = 2, A3 = 0)
-            expect_silent(add_factor_scores(d, m, CI = T))
+            expect_silent(add_factor_scores(d, m, ci = 0.95))
             expect_silent(add_composite_scores(d, m))
           })
 

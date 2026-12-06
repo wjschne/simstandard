@@ -54,6 +54,7 @@ take `d` first and `m` second, so they work in a pipe.
 | Include factor scores | `factor_scores` | `FALSE` |
 | Include composite scores | `composites` | `FALSE` |
 | Mean and *SD* of the observed scores' metric | `mu`, `sigma` | `0`, `1` |
+| Confidence level of an interval (`NULL` for none; `TRUE` means `.95`), checked by `check_ci()` | `ci` | `NULL` in `add_factor_scores()` (intervals are opt-in) |
 | Text appended to new score names | `names_suffix` | `"_FS"` or `"_Composite"` (MOD-4) |
 | Return the observed scores with the new scores | `keep_observed_scores` | `TRUE` |
 | Iterations before `sim_standardized_matrices()` gives up | `max_iterations` | `100` |
@@ -73,6 +74,12 @@ functions on one model.
 
 **ARG-4: `...` passes arguments to `sim_standardized_matrices()`**, and the
 help page says so with the function name in backticks.
+
+**ARG-5: A renamed argument keeps working for at least one release**,
+placed after `...` (so that it must be named) and documented as
+deprecated. Using it gives a warning that names the replacement, and its
+value is translated to the new argument. *Why:* 0.7.0 replaced `CI` and
+`p` with `ci`.
 
 ## Models and generated variables
 
@@ -118,7 +125,7 @@ appearance in the model syntax.
 | Function | Returns |
 |---|---|
 | `sim_standardized()` | tibble |
-| `add_factor_scores()`, `add_composite_scores()` | data frame (the class of `d` is not kept) |
+| `add_factor_scores()`, `add_composite_scores()` | the class of `d`, through `like_d()`: tibble for a tibble, matrix for a matrix, data.frame otherwise (grouped tibbles and data.tables give a tibble and a data.frame) |
 | `sim_standardized_matrices()` | list of class `simstandard` |
 | `get_model_implied_correlations()`, `get_factor_score_coefficients()` | matrix with dimnames |
 | `get_factor_score_validity()`, `get_factor_score_validity_se()` | named numeric vector |
@@ -225,15 +232,15 @@ Found while drafting this document on 2026-12-05.
 
 Resolved on 2026-12-05: 1 (`fixed2free()` and `matrix2lavaan()` rewritten
 in base R, with output pinned by `tests/testthat/test-syntax.R`; dplyr and
-tidyr stay in Suggests for the vignette, and purrr and rlang left Imports).
+tidyr stay in Suggests for the vignette, and purrr and rlang left Imports),
+4 (`ci` replaces `CI` and `p`, recorded under ARG-2; deprecation recorded
+as ARG-5), and 6 (`add_*()` return the class of `d`, recorded under RET-1).
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
 | 2 | ARG-3 | `sim_standardized()`, `model_complete()`, `add_factor_scores()`, and `add_composite_scores()` accept only lavaan syntax. | Accept a `simstandard` object through a shared internal helper, also used by the `get_*()` functions. |
 | 3 | ARG-4 | `sim_standardized()`, `add_factor_scores()`, and `add_composite_scores()` document `...` as passed to "simstandardized_matrices". | Fix the name and put it in backticks. |
-| 4 | ARG-2 | `add_factor_scores()` uses `CI` and `p` for the confidence interval; apa7 uses `ci = .95` for the same idea. | Decide on one name (e.g., `ci`), and deprecate the old ones with a warning if changed. |
 | 5 | ARG-1 | `matrix2lavaan()` has no data or model first argument (`measurement_model`, `structural_model`, `covariances`). | Accept as an exception: it builds a model rather than taking one. |
-| 6 | RET-1 | `sim_standardized()` returns a tibble but `add_*()` return a data frame. | Decide whether `add_*()` keep the class of `d`. |
 | 7 | RET-3 | `"simstandard" %in% class(m)` in the `get_*()` functions (`check_matrix2lavaan()` was fixed on 2026-12-05). | Use `inherits()`. |
 | 8 | DOC-3 | Every example calls `library(simstandard)`; `lav2ram()` has no example. | Drop the `library()` calls; add a `lav2ram()` example guarded for speed. |
 | 9 | DOC-5 | No help page has `@references`. | Add Schneider (2013) to the functions that compute scores or the solution. |

@@ -632,22 +632,25 @@ model_complete <- function(m) {
 #' factor score to observed data.
 #'
 #' @export
-#' @param d A data.frame with observed data in standardized form (i.e, z-scores)
+#' @param d A data.frame, tibble, or matrix with observed data in
+#' standardized form (i.e, z-scores)
 #' @param m A character string with lavaan model
 #' @param mu Population mean of the observed scores. Factor scores
 #' will also have this mean. Defaults to 0.
 #' @param sigma Population standard deviation of the observed scores.
 #' Factor scores will also have this standard deviation. Defaults to 1.
-#' @param CI Add confidence intervals? Defaults to `FALSE`. If `TRUE`,
-#' for each factor score, a lower and upper bound of the confidence
-#' interval is created. For example, the lower bound of factor
-#' score `X` is `X_LB`, and the upper bound is `X_UB`.
-#' @param p confidence interval proportion. Defaults to 0.95
+#' @param ci Confidence level of an interval around each factor score
+#' (e.g., `.95`), or `NULL` (the default) for no interval. `TRUE` means
+#' `.95`. The lower bound of factor score `X` is `X_LB`, and the upper bound
+#' is `X_UB`.
 #' @param names_suffix A character string added to each factor score name
 #' @param keep_observed_scores The observed scores are returned along
 #' with the factor scores.
-#' @param ... parameters passed to simstandardized_matrices
-#' @return data.frame with observed data and estimated factor scores
+#' @param ... parameters passed to `sim_standardized_matrices()`
+#' @param CI,p Deprecated. Use `ci` instead: `CI = TRUE, p = .9` is
+#' `ci = .9`.
+#' @return Observed data and estimated factor scores, as a tibble if `d` is a
+#' tibble, a matrix if `d` is a matrix, and a data.frame otherwise
 #' @examples
 #' library(simstandard)
 #' # lavaan model
@@ -667,11 +670,25 @@ add_factor_scores <- function(d,
                               m,
                               mu = 0,
                               sigma = 1,
-                              CI = FALSE,
-                              p = 0.95,
+                              ci = NULL,
                               names_suffix = "_FS",
                               keep_observed_scores = TRUE,
-                              ...) {
+                              ...,
+                              CI,
+                              p) {
+  # Deprecated CI and p
+  if (!missing(CI) || !missing(p)) {
+    warning(
+      paste0("The CI and p arguments of add_factor_scores() are deprecated. ",
+             "Use ci instead (e.g., ci = 0.95)."),
+      call. = FALSE
+    )
+    if (missing(p)) p <- 0.95
+    if (missing(CI)) CI <- TRUE
+    ci <- if (isTRUE(CI)) p else NULL
+  }
+  ci <- check_ci(ci)
+
   sm <- sim_standardized_matrices(m, ...)
 
   # Coefficients for estimated factor scores
@@ -702,25 +719,26 @@ add_factor_scores <- function(d,
     d_all <- as.data.frame(d_factor_score)
   }
 
-
-  if (CI) {
-    # Make CI
-    z <- -1 * stats::qnorm((1 - p) / 2)
+  if (!is.null(ci)) {
+    # Confidence intervals
+    z <- -1 * stats::qnorm((1 - ci) / 2)
     FS_se <- sm$Coefficients$factor_score_se[v_FS]
-    d_lower_bound <- d_factor_score - z * FS_se * sigma
+    d_lower_bound <- sweep(d_factor_score, 2, z * FS_se * sigma, "-")
     colnames(d_lower_bound) <- paste0(colnames(d_factor_score), "_LB")
-    d_upper_bound <- d_factor_score + z * FS_se * sigma
+    d_upper_bound <- sweep(d_factor_score, 2, z * FS_se * sigma, "+")
     colnames(d_upper_bound) <- paste0(colnames(d_factor_score), "_UB")
     d_all <- cbind(d_all, d_lower_bound, d_upper_bound)
   }
-  d_all
+
+  like_d(d_all, d)
 }
 
 #' For each latent variable in a structural model, add a
 #' composite score to observed data.
 #'
 #' @export
-#' @param d A data.frame with observed data in standardized form (i.e, z-scores)
+#' @param d A data.frame, tibble, or matrix with observed data in
+#' standardized form (i.e, z-scores)
 #' @param m A character string with lavaan model
 #' @param mu Score means. Composite scores will also have this mean.
 #' Defaults to 0.
@@ -729,8 +747,9 @@ add_factor_scores <- function(d,
 #' @param names_suffix A character string added to each composite score name
 #' @param keep_observed_scores The observed scores are returned along
 #' with the composite scores.
-#' @param ... parameters passed to simstandardized_matrices
-#' @return data.frame with observed data and estimated factor scores
+#' @param ... parameters passed to `sim_standardized_matrices()`
+#' @return Observed data and composite scores, as a tibble if `d` is a
+#' tibble, a matrix if `d` is a matrix, and a data.frame otherwise
 #' @examples
 #' library(simstandard)
 #' # lavaan model
@@ -784,7 +803,7 @@ add_composite_scores <- function(d,
     d_all <- as.data.frame(d_composite_score)
   }
 
-  d_all
+  like_d(d_all, d)
 }
 
 #' Create lavaan model syntax from matrix coefficients
@@ -1243,6 +1262,37 @@ factor_score_names <- function(fit, latent = TRUE, errors = FALSE) {
                  fit$v_names$v_factor_score_error)
   }
   v_names
+}
+
+#' Return a data.frame in the class of the data it was made from
+#'
+#' A tibble stays a tibble (grouping and other subclasses are dropped), and a
+#' matrix stays a matrix. Any other input gives a data.frame.
+#'
+#' @param x A data.frame
+#' @param d The data `x` was made from
+#' @noRd
+like_d <- function(x, d) {
+  if (inherits(d, "tbl_df")) return(tibble::as_tibble(x))
+  if (is.matrix(d)) return(as.matrix(x))
+  x
+}
+
+#' Check a confidence level
+#'
+#' @param ci `NULL`, `TRUE`, `FALSE`, or a number between 0 and 1
+#' @return `NULL` for no interval, or the confidence level
+#' @noRd
+check_ci <- function(ci) {
+  if (is.null(ci) || isFALSE(ci)) return(NULL)
+  if (isTRUE(ci)) return(0.95)
+  if (!is.numeric(ci) || length(ci) != 1 || is.na(ci) || ci <= 0 || ci >= 1) {
+    stop(
+      "ci must be NULL or a single confidence level between 0 and 1 (e.g., 0.95).",
+      call. = FALSE
+    )
+  }
+  ci
 }
 
 #' Affix a prefix and/or suffix to a vector, but not if the vector is empty

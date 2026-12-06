@@ -16,7 +16,8 @@ add_composite_scores(
 )
 }
 \arguments{
-\item{d}{A data.frame with observed data in standardized form (i.e, z-scores)}
+\item{d}{A data.frame, tibble, or matrix with observed data in
+standardized form (i.e, z-scores)}
 
 \item{m}{A character string with lavaan model}
 
@@ -31,10 +32,11 @@ this standard deviation. Defaults to 1.}
 \item{keep_observed_scores}{The observed scores are returned along
 with the composite scores.}
 
-\item{...}{parameters passed to simstandardized_matrices}
+\item{...}{parameters passed to `sim_standardized_matrices()`}
 }
 \value{
-data.frame with observed data and estimated factor scores
+Observed data and composite scores, as a tibble if `d` is a
+tibble, a matrix if `d` is a matrix, and a data.frame otherwise
 }
 \description{
 For each latent variable in a structural model, add a

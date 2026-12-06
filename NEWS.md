@@ -3,6 +3,8 @@
 ## Changes that can affect existing code
 
 - `composite_threshold` in `sim_standardized_matrices()` (and in the functions that pass `...` to it) now works. It was documented since 0.3.0 but ignored, so every indicator counted toward composite scores whatever its loading. Indicators whose absolute loading is below the threshold are now left out. For a higher-order factor the threshold applies at each level, so an observed variable counts only if its own loading and the loadings of the factors above it all meet the threshold. A threshold that leaves a factor with no indicators is an error. To get the old composites, leave `composite_threshold` as `NULL`.
+- `add_factor_scores()` and `add_composite_scores()` return data in the class of `d`: a tibble stays a tibble and a matrix stays a matrix. Before, they always returned a data.frame. Other data frames (including grouped tibbles and data.tables) give a data.frame, as before. To get a data.frame, wrap the call in `as.data.frame()`.
+- In `add_factor_scores()`, `ci` replaces `CI` and `p`: `ci = .95` adds a 95% interval around each factor score, and `ci = NULL` (the default) adds none. `CI` and `p` still work but give a deprecation warning; `CI = TRUE, p = .9` is now `ci = .9`. Code that passed `p` by position (sixth argument) must name it.
 
 ## Other improvements
 
@@ -15,6 +17,7 @@
 - Fixed bug in how composite score indicators are assigned for higher-order factors. Previous code did not distinguish between indicator paths and regression paths.
 - `get_factor_score_coefficients()`, `get_factor_score_validity()`, and `get_factor_score_validity_se()` with `errors = TRUE` no longer fail (or return `NA`) when the model has an observed outcome that is not an indicator (e.g., `y ~ 0.5 * A`). Such errors have no factor scores, so they are left out, and `get_model_names()` no longer lists them in `v_factor_score_error`.
 - `fixed2free()` no longer gives a tidyselect deprecation warning or a `summarise()` grouping message.
+- With two or more factors and two or more cases, the confidence intervals from `add_factor_scores()` used the wrong factor's standard error in some rows (the vector of standard errors was recycled down the rows instead of across the columns). Each factor score now uses its own standard error.
 - `matrix2lavaan()` leaves out a part whose coefficients are all 0. Before, it wrote invalid syntax such as `" =~ "`.
 
 # simstandard 0.6.3 *2021-05-07*
