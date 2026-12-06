@@ -6,10 +6,14 @@
 loadings and returns a complete lavaan model syntax with
 standardized variances}
 \usage{
-model_complete(m)
+model_complete(m, ...)
 }
 \arguments{
-\item{m}{Structural model represented by lavaan syntax}
+\item{m}{Structural model represented by lavaan syntax, or the output
+of `sim_standardized_matrices()`}
+
+\item{...}{Arguments passed to `sim_standardized_matrices()`. Ignored,
+with a warning, if `m` is already its output.}
 }
 \value{
 character string representing lavaan model

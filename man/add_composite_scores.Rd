@@ -19,7 +19,8 @@ add_composite_scores(
 \item{d}{A data.frame, tibble, or matrix with observed data in
 standardized form (i.e, z-scores)}
 
-\item{m}{A character string with lavaan model}
+\item{m}{Structural model represented by lavaan syntax, or the output
+of `sim_standardized_matrices()`}
 
 \item{mu}{Score means. Composite scores will also have this mean.
 Defaults to 0.}
@@ -32,7 +33,8 @@ this standard deviation. Defaults to 1.}
 \item{keep_observed_scores}{The observed scores are returned along
 with the composite scores.}
 
-\item{...}{parameters passed to `sim_standardized_matrices()`}
+\item{...}{Arguments passed to `sim_standardized_matrices()`. Ignored,
+with a warning, if `m` is already its output.}
 }
 \value{
 Observed data and composite scores, as a tibble if `d` is a

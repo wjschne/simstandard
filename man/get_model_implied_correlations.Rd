@@ -15,8 +15,8 @@ get_model_implied_correlations(
 )
 }
 \arguments{
-\item{m}{Structural model represented by lavaan syntax or output
-of sim_standardized_matrices function.}
+\item{m}{Structural model represented by lavaan syntax, or the output
+of `sim_standardized_matrices()`}
 
 \item{observed}{Include observed variables}
 
@@ -28,7 +28,8 @@ of sim_standardized_matrices function.}
 
 \item{composites}{Include composite variables}
 
-\item{...}{parameters passed to the `sim_standardized_matrices` function}
+\item{...}{Arguments passed to `sim_standardized_matrices()`. Ignored,
+with a warning, if `m` is already its output.}
 }
 \value{
 A correlation matrix

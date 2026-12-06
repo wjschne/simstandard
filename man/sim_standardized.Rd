@@ -17,7 +17,8 @@ sim_standardized(
 )
 }
 \arguments{
-\item{m}{Structural model represented by lavaan syntax}
+\item{m}{Structural model represented by lavaan syntax, or the output
+of `sim_standardized_matrices()`}
 
 \item{n}{Number of simulated cases}
 
@@ -33,7 +34,8 @@ sim_standardized(
 
 \item{matrices}{Include matrices as attribute of tibble}
 
-\item{...}{Arguments passed to `simstandardized_matrices`}
+\item{...}{Arguments passed to `sim_standardized_matrices()`. Ignored,
+with a warning, if `m` is already its output.}
 }
 \value{
 tibble with standardized data

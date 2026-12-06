@@ -22,7 +22,8 @@ add_factor_scores(
 \item{d}{A data.frame, tibble, or matrix with observed data in
 standardized form (i.e, z-scores)}
 
-\item{m}{A character string with lavaan model}
+\item{m}{Structural model represented by lavaan syntax, or the output
+of `sim_standardized_matrices()`}
 
 \item{mu}{Population mean of the observed scores. Factor scores
 will also have this mean. Defaults to 0.}
@@ -40,7 +41,8 @@ is `X_UB`.}
 \item{keep_observed_scores}{The observed scores are returned along
 with the factor scores.}
 
-\item{...}{parameters passed to `sim_standardized_matrices()`}
+\item{...}{Arguments passed to `sim_standardized_matrices()`. Ignored,
+with a warning, if `m` is already its output.}
 
 \item{CI, p}{Deprecated. Use `ci` instead: `CI = TRUE, p = .9` is
 `ci = .9`.}

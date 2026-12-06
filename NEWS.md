@@ -11,6 +11,8 @@
 - Changed Depends field from R (>= 3.4.0) to R (>= 3.5.0) because of dependency on mvtnorm package.
 - `fixed2free()` and `matrix2lavaan()` are written in base R, so simstandard no longer needs dplyr, tidyr, purrr, or rlang. Before, the core functions failed if dplyr and tidyr (listed only in Suggests) were not installed. The syntax they return is unchanged.
 - `matrix2lavaan()` accepts an ordered factor of variable names in the first column.
+- `sim_standardized()`, `model_complete()`, `add_factor_scores()`, and `add_composite_scores()` accept the output of `sim_standardized_matrices()` as well as lavaan syntax, as the `get_*()` functions already did, so a model's matrices can be computed once and reused. Arguments in `...` are ignored, with a warning, when `m` is already that output.
+- `model_complete()` gains `...`, passed to `sim_standardized_matrices()` (e.g., `max_iterations`).
 
 ## Bug fixes
 

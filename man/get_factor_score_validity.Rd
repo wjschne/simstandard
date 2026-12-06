@@ -7,14 +7,15 @@
 get_factor_score_validity(m, latent = TRUE, errors = FALSE, ...)
 }
 \arguments{
-\item{m}{Structural model represented by lavaan syntax or output
-of sim_standardized_matrices function.}
+\item{m}{Structural model represented by lavaan syntax, or the output
+of `sim_standardized_matrices()`}
 
 \item{latent}{Include latent variables.}
 
 \item{errors}{Include observed error and latent disturbances variables.}
 
-\item{...}{parameters passed to the `sim_standardized_matrices` function}
+\item{...}{Arguments passed to `sim_standardized_matrices()`. Ignored,
+with a warning, if `m` is already its output.}
 }
 \value{
 A matrix of validity coefficients

@@ -461,7 +461,8 @@ sim_standardized_matrices <- function(m,
 #' scaling factors, formative factors, or equality constraints.
 #'
 #' @export
-#' @param m Structural model represented by lavaan syntax
+#' @param m Structural model represented by lavaan syntax, or the output
+#' of `sim_standardized_matrices()`
 #' @param n Number of simulated cases
 #' @param observed Include observed variables
 #' @param latent Include latent variables
@@ -469,7 +470,8 @@ sim_standardized_matrices <- function(m,
 #' @param factor_scores Include factor score variables
 #' @param composites Include composite variables
 #' @param matrices Include matrices as attribute of tibble
-#' @param ... Arguments passed to `simstandardized_matrices`
+#' @param ... Arguments passed to `sim_standardized_matrices()`. Ignored,
+#' with a warning, if `m` is already its output.
 #' @return tibble with standardized data
 #' @examples
 #' library(simstandard)
@@ -490,7 +492,7 @@ sim_standardized <- function(
   ...) {
 
   # Get main object from sim_standardized_matrices
-  o <- sim_standardized_matrices(m, ...)
+  o <- as_simstandard(m, ...)
 
   # Names of variables in S (Symmetric) matrix
 
@@ -611,7 +613,10 @@ fixed2free <- function(m) {
 #' standardized variances
 #'
 #' @export
-#' @param m Structural model represented by lavaan syntax
+#' @param m Structural model represented by lavaan syntax, or the output
+#' of `sim_standardized_matrices()`
+#' @param ... Arguments passed to `sim_standardized_matrices()`. Ignored,
+#' with a warning, if `m` is already its output.
 #' @return character string representing lavaan model
 #' @examples
 #' library(simstandard)
@@ -624,8 +629,8 @@ fixed2free <- function(m) {
 #' # Same lavaan syntax, but with standardized variances
 #' m_complete <- model_complete(m)
 #' cat(m_complete)
-model_complete <- function(m) {
-  sim_standardized_matrices(m)$lavaan_models$model_with_variances
+model_complete <- function(m, ...) {
+  as_simstandard(m, ...)$lavaan_models$model_with_variances
 }
 
 #' For each latent variable in a structural model, add an estimated
@@ -634,7 +639,8 @@ model_complete <- function(m) {
 #' @export
 #' @param d A data.frame, tibble, or matrix with observed data in
 #' standardized form (i.e, z-scores)
-#' @param m A character string with lavaan model
+#' @param m Structural model represented by lavaan syntax, or the output
+#' of `sim_standardized_matrices()`
 #' @param mu Population mean of the observed scores. Factor scores
 #' will also have this mean. Defaults to 0.
 #' @param sigma Population standard deviation of the observed scores.
@@ -646,7 +652,8 @@ model_complete <- function(m) {
 #' @param names_suffix A character string added to each factor score name
 #' @param keep_observed_scores The observed scores are returned along
 #' with the factor scores.
-#' @param ... parameters passed to `sim_standardized_matrices()`
+#' @param ... Arguments passed to `sim_standardized_matrices()`. Ignored,
+#' with a warning, if `m` is already its output.
 #' @param CI,p Deprecated. Use `ci` instead: `CI = TRUE, p = .9` is
 #' `ci = .9`.
 #' @return Observed data and estimated factor scores, as a tibble if `d` is a
@@ -689,7 +696,7 @@ add_factor_scores <- function(d,
   }
   ci <- check_ci(ci)
 
-  sm <- sim_standardized_matrices(m, ...)
+  sm <- as_simstandard(m, ...)
 
   # Coefficients for estimated factor scores
   v_FS <- paste0(sm$v_names$v_latent, "_FS")
@@ -739,7 +746,8 @@ add_factor_scores <- function(d,
 #' @export
 #' @param d A data.frame, tibble, or matrix with observed data in
 #' standardized form (i.e, z-scores)
-#' @param m A character string with lavaan model
+#' @param m Structural model represented by lavaan syntax, or the output
+#' of `sim_standardized_matrices()`
 #' @param mu Score means. Composite scores will also have this mean.
 #' Defaults to 0.
 #' @param sigma Score standard deviations. Composite scores will also have
@@ -747,7 +755,8 @@ add_factor_scores <- function(d,
 #' @param names_suffix A character string added to each composite score name
 #' @param keep_observed_scores The observed scores are returned along
 #' with the composite scores.
-#' @param ... parameters passed to `sim_standardized_matrices()`
+#' @param ... Arguments passed to `sim_standardized_matrices()`. Ignored,
+#' with a warning, if `m` is already its output.
 #' @return Observed data and composite scores, as a tibble if `d` is a
 #' tibble, a matrix if `d` is a matrix, and a data.frame otherwise
 #' @examples
@@ -772,7 +781,7 @@ add_composite_scores <- function(d,
                                  names_suffix = "_Composite",
                                  keep_observed_scores = TRUE,
                                  ...) {
-  sm <- sim_standardized_matrices(m, ...)
+  sm <- as_simstandard(m, ...)
 
   # Coefficients for composite scores
   l_composite_score <- sm$Coefficients$composite_score
@@ -1066,14 +1075,15 @@ coefficients2lavaan <- function(d, op, lhs = c("columns", "rows")) {
 #' Function that takes a lavaan model with standardized parameters and
 #' returns a model-implied correlation matrix
 #' @export
-#' @param m Structural model represented by lavaan syntax or output
-#' of sim_standardized_matrices function.
+#' @param m Structural model represented by lavaan syntax, or the output
+#' of `sim_standardized_matrices()`
 #' @param observed Include observed variables
 #' @param latent Include latent variables
 #' @param errors Include observed error and latent disturbances variables
 #' @param factor_scores Include factor score variables
 #' @param composites Include composite variables
-#' @param ... parameters passed to the `sim_standardized_matrices` function
+#' @param ... Arguments passed to `sim_standardized_matrices()`. Ignored,
+#' with a warning, if `m` is already its output.
 #' @return A correlation matrix
 #' @examples
 #' library(simstandard)
@@ -1088,11 +1098,7 @@ get_model_implied_correlations <- function(m,
                                            factor_scores = FALSE,
                                            composites = FALSE,
                                            ...) {
-  if ("simstandard" %in% class(m)) {
-    fit <- m
-  } else {
-      fit <- sim_standardized_matrices(m, ...)
-      }
+  fit <- as_simstandard(m, ...)
 
   # Variable names
   v_names <- character(0)
@@ -1118,11 +1124,12 @@ get_model_implied_correlations <- function(m,
 
 #' Return factor score coefficients
 #'
-#' @param m Structural model represented by lavaan syntax or output
-#' of sim_standardized_matrices function.
+#' @param m Structural model represented by lavaan syntax, or the output
+#' of `sim_standardized_matrices()`
 #' @param latent Include latent variables.
 #' @param errors Include observed error and latent disturbances variables.
-#' @param ... parameters passed to the `sim_standardized_matrices` function
+#' @param ... Arguments passed to `sim_standardized_matrices()`. Ignored,
+#' with a warning, if `m` is already its output.
 #'
 #' @return A matrix of factor score coefficients
 #' @export
@@ -1138,11 +1145,7 @@ get_factor_score_coefficients <- function(m,
                                           latent = TRUE,
                                           errors = FALSE,
                                           ...) {
-  if ("simstandard" %in% class(m)) {
-    fit <- m
-  } else {
-    fit <- sim_standardized_matrices(m, ...)
-    }
+  fit <- as_simstandard(m, ...)
 
   v_names <- factor_score_names(fit, latent = latent, errors = errors)
 
@@ -1153,11 +1156,12 @@ get_factor_score_coefficients <- function(m,
 
 #' Return factor score validity coefficients
 #'
-#' @param m Structural model represented by lavaan syntax or output
-#' of sim_standardized_matrices function.
+#' @param m Structural model represented by lavaan syntax, or the output
+#' of `sim_standardized_matrices()`
 #' @param latent Include latent variables.
 #' @param errors Include observed error and latent disturbances variables.
-#' @param ... parameters passed to the `sim_standardized_matrices` function
+#' @param ... Arguments passed to `sim_standardized_matrices()`. Ignored,
+#' with a warning, if `m` is already its output.
 #'
 #' @return A matrix of validity coefficients
 #' @export
@@ -1173,11 +1177,7 @@ get_factor_score_validity <- function(m,
                                       latent = TRUE,
                                       errors = FALSE,
                                       ...) {
-  if ("simstandard" %in% class(m)) {
-    fit <- m
-  } else {
-    fit <- sim_standardized_matrices(m, ...)
-    }
+  fit <- as_simstandard(m, ...)
 
   v_names <- factor_score_names(fit, latent = latent, errors = errors)
 
@@ -1186,11 +1186,12 @@ get_factor_score_validity <- function(m,
 
 #' Return factor score validity coefficient standard errors
 #'
-#' @param m Structural model represented by lavaan syntax or output
-#' of sim_standardized_matrices function.
+#' @param m Structural model represented by lavaan syntax, or the output
+#' of `sim_standardized_matrices()`
 #' @param latent Include latent variables.
 #' @param errors Include observed error and latent disturbances variables.
-#' @param ... parameters passed to the `sim_standardized_matrices` function
+#' @param ... Arguments passed to `sim_standardized_matrices()`. Ignored,
+#' with a warning, if `m` is already its output.
 #'
 #' @return A matrix of factor score standard errors
 #' @export
@@ -1206,11 +1207,7 @@ get_factor_score_validity_se <- function(m,
                                       latent = TRUE,
                                       errors = FALSE,
                                       ...) {
-  if ("simstandard" %in% class(m)) {
-    fit <- m
-  } else {
-    fit <- sim_standardized_matrices(m, ...)
-    }
+  fit <- as_simstandard(m, ...)
 
   v_names <- factor_score_names(fit, latent = latent, errors = errors)
 
@@ -1220,9 +1217,10 @@ get_factor_score_validity_se <- function(m,
 
 #' Return model names
 #'
-#' @param m Structural model represented by lavaan syntax or
-#' output of sim_standardized_matrices function.
-#' @param ... parameters passed to the `sim_standardized_matrices` function
+#' @param m Structural model represented by lavaan syntax, or the output
+#' of `sim_standardized_matrices()`
+#' @param ... Arguments passed to `sim_standardized_matrices()`. Ignored,
+#' with a warning, if `m` is already its output.
 #'
 #' @return A list of variable names
 #' @export
@@ -1236,13 +1234,30 @@ get_factor_score_validity_se <- function(m,
 #' get_model_names(m)
 get_model_names <- function(m,
                             ...) {
-  if ("simstandard" %in% class(m)) {
-    fit <- m
-  } else {
-    fit <- sim_standardized_matrices(m, ...)
-    }
+  fit <- as_simstandard(m, ...)
 
   fit$v_names
+}
+
+#' Turn a model into a simstandard object
+#'
+#' @param m lavaan syntax, or the output of `sim_standardized_matrices()`
+#' @param ... Arguments passed to `sim_standardized_matrices()`
+#' @return A `simstandard` object
+#' @noRd
+as_simstandard <- function(m, ...) {
+  if (inherits(m, "simstandard")) {
+    if (...length() > 0) {
+      warning(
+        paste0("Arguments in ... are ignored because m is already the ",
+               "output of sim_standardized_matrices(). Pass them to ",
+               "sim_standardized_matrices() instead."),
+        call. = FALSE
+      )
+    }
+    return(m)
+  }
+  sim_standardized_matrices(m, ...)
 }
 
 #' Names of factor scores in a simstandard object

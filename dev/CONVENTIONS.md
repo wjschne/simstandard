@@ -67,9 +67,9 @@ correlation matrix or coefficient table shows only what is usually
 reported.
 
 **ARG-3: A function that takes a model accepts lavaan syntax or the output
-of `sim_standardized_matrices()`**, detected with
-`inherits(m, "simstandard")`, so the matrices are computed once and
-reused. *Why:* the solver iterates, and users often call several `get_*()`
+of `sim_standardized_matrices()`**, through the internal `as_simstandard()`
+(which warns that `...` is ignored when `m` is already a `simstandard`
+object), so the matrices are computed once and reused. *Why:* the solver iterates, and users often call several `get_*()`
 functions on one model.
 
 **ARG-4: `...` passes arguments to `sim_standardized_matrices()`**, and the
@@ -234,14 +234,14 @@ Resolved on 2026-12-05: 1 (`fixed2free()` and `matrix2lavaan()` rewritten
 in base R, with output pinned by `tests/testthat/test-syntax.R`; dplyr and
 tidyr stay in Suggests for the vignette, and purrr and rlang left Imports),
 4 (`ci` replaces `CI` and `p`, recorded under ARG-2; deprecation recorded
-as ARG-5), and 6 (`add_*()` return the class of `d`, recorded under RET-1).
+as ARG-5), 6 (`add_*()` return the class of `d`, recorded under RET-1),
+2 (every function that takes a model uses `as_simstandard()`), 3 (`...`
+documented as passed to `sim_standardized_matrices()` everywhere), and 7
+(`inherits()` everywhere, through `as_simstandard()`).
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 2 | ARG-3 | `sim_standardized()`, `model_complete()`, `add_factor_scores()`, and `add_composite_scores()` accept only lavaan syntax. | Accept a `simstandard` object through a shared internal helper, also used by the `get_*()` functions. |
-| 3 | ARG-4 | `sim_standardized()`, `add_factor_scores()`, and `add_composite_scores()` document `...` as passed to "simstandardized_matrices". | Fix the name and put it in backticks. |
 | 5 | ARG-1 | `matrix2lavaan()` has no data or model first argument (`measurement_model`, `structural_model`, `covariances`). | Accept as an exception: it builds a model rather than taking one. |
-| 7 | RET-3 | `"simstandard" %in% class(m)` in the `get_*()` functions (`check_matrix2lavaan()` was fixed on 2026-12-05). | Use `inherits()`. |
 | 8 | DOC-3 | Every example calls `library(simstandard)`; `lav2ram()` has no example. | Drop the `library()` calls; add a `lav2ram()` example guarded for speed. |
 | 9 | DOC-5 | No help page has `@references`. | Add Schneider (2013) to the functions that compute scores or the solution. |
 | 10 | TEST-1 | All tests are in `tests/testthat/testthat.R`. | Split into `test-*.R` files; several tests share a name ("add_factor_scores and add_composite_scores" appears three times). |

@@ -12,7 +12,7 @@ Last reviewed: 2026-12-05
 - [x] (done 2026-12-05: both functions rewritten in base R with identical output; purrr and rlang dropped from Imports too) Resolve CONVENTIONS open inconsistency 1 (`dplyr` and `tidyr` used in package code but listed in Suggests). `R CMD check` with only hard dependencies installed would fail.
 - [x] (done 2026-12-05: `R CMD check --as-cran` clean locally, vignette rebuilt; Quarto set up in the R-CMD-check and pkgdown workflows) Finish the Quarto vignette: set `VignetteBuilder: quarto` and add `quarto` to Suggests (the engine is `quarto::html` but `DESCRIPTION` still says `knitr`); add `^vignettes/.*_files$` and the rendered `vignettes/simstandard_tutorial.html` to `.Rbuildignore`; check that `ModelFigure*` images still render.
 - [ ] Decide whether `fixdocs.R` (PNG-to-SVG renaming for pkgdown) is still needed with the Quarto vignette; it has a bug (`seq_len(newsrc)` should be `seq_along(newsrc)`). Delete it if not.
-- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Drafted 2026-12-05 with 14 open; 11 open after 1, 4, and 6 were resolved.
+- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Drafted 2026-12-05 with 14 open; 8 open after 1, 2, 3, 4, 6, and 7 were resolved.
 - [ ] Update `DESCRIPTION`: "standardized loading" should be "standardized loadings"; run `devtools::document()` to update `RoxygenNote`; check that `R (>= 3.5.0)` still matches the dependencies.
 - [ ] NEWS.md: entries for everything since 0.6.3, under the NEWS-1 headings.
 - [ ] Run `R CMD check --as-cran` locally with 0 errors, 0 warnings, and 0 notes.
@@ -34,11 +34,11 @@ Last reviewed: 2026-12-05
 
 From the open inconsistencies in `dev/CONVENTIONS.md`.
 
-- [ ] One internal helper that turns `m` into a `simstandard` object (ARG-3), used by every function that takes a model (CONVENTIONS 2).
+- [x] One internal helper that turns `m` into a `simstandard` object (ARG-3), used by every function that takes a model (CONVENTIONS 2; done 2026-12-05: `as_simstandard()`).
 - [x] Decide on `CI`/`p` vs. `ci` in `add_factor_scores()` (CONVENTIONS 4; decided and done 2026-12-05: `ci`, with `CI` and `p` deprecated per ARG-5).
 - [x] Decide whether `add_*()` keep the class of `d` (CONVENTIONS 6; decided and done 2026-12-05: tibble and matrix kept, other data frames give a data.frame).
 - [ ] Remove the deprecated `CI` and `p` arguments of `add_factor_scores()` in the release after 0.7.0 (ARG-5).
-- [ ] `inherits()` for class checks (CONVENTIONS 7; `check_matrix2lavaan()` done 2026-12-05, the `get_*()` functions left).
+- [x] `inherits()` for class checks (CONVENTIONS 7; done 2026-12-05).
 - [ ] Decide on cli for errors and warnings, as in apa7 (CONVENTIONS 12). It would add an Import; the alternative is `call. = FALSE` throughout.
 - [x] Replace `tidyr::gather()` (superseded) in `matrix2lavaan()`, or rewrite it in base R with `fixed2free()` (done 2026-12-05, base R).
 - [ ] Decide whether to keep re-exporting `%>%` (and the `magrittr` Import) or use the native pipe internally and require R >= 4.1. Dropping the re-export would break users who rely on `simstandard::"%>%"`, so it needs a NEWS entry.
@@ -56,7 +56,7 @@ From the open inconsistencies in `dev/CONVENTIONS.md`.
 
 - [ ] Examples without `library(simstandard)`, and an example for `lav2ram()` (CONVENTIONS 8).
 - [ ] `@references` to Schneider (2013) (CONVENTIONS 9).
-- [ ] Typos: "e.g,." (twice), "simstandardized_matrices" (three times), "varibles", "matricx", "alternataly", "with as the first column".
+- [ ] Typos: "e.g,." (twice), "varibles", "matricx", "alternataly", "with as the first column".
 - [ ] `sim_standardized_matrices()` and `lav2ram()`: describe the returned list element by element.
 - [ ] Group the pkgdown reference index in `_pkgdown.yml` (simulation; scores; model syntax; model properties).
 - [ ] Decide whether to move `README.Rmd` to `README.qmd`, as in apa7.
