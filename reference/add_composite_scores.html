@@ -61,7 +61,8 @@ composite score to observed data.</p>
 
 
 <dl><dt id="arg-d">d<a class="anchor" aria-label="anchor" href="#arg-d"></a></dt>
-<dd><p>A data.frame with observed data in standardized form (i.e, z-scores)</p></dd>
+<dd><p>A data.frame, tibble, or matrix with observed data in
+standardized form (i.e, z-scores)</p></dd>
 
 
 <dt id="arg-m">m<a class="anchor" aria-label="anchor" href="#arg-m"></a></dt>
@@ -88,12 +89,13 @@ with the composite scores.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>parameters passed to simstandardized_matrices</p></dd>
+<dd><p>parameters passed to `sim_standardized_matrices()`</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>data.frame with observed data and estimated factor scores</p>
+    <p>Observed data and composite scores, as a tibble if `d` is a
+tibble, a matrix if `d` is a matrix, and a data.frame otherwise</p>
     </div>
 
     <div class="section level2">

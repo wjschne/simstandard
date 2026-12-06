@@ -21,7 +21,8 @@ add_composite_scores(
 
 - d:
 
-  A data.frame with observed data in standardized form (i.e, z-scores)
+  A data.frame, tibble, or matrix with observed data in standardized
+  form (i.e, z-scores)
 
 - m:
 
@@ -46,11 +47,12 @@ add_composite_scores(
 
 - ...:
 
-  parameters passed to simstandardized_matrices
+  parameters passed to \`sim_standardized_matrices()\`
 
 ## Value
 
-data.frame with observed data and estimated factor scores
+Observed data and composite scores, as a tibble if \`d\` is a tibble, a
+matrix if \`d\` is a matrix, and a data.frame otherwise
 
 ## Examples
 

@@ -231,9 +231,11 @@ d <- tibble::tribble(
   )
 
 add_factor_scores(d, m)
-#>   A1   A2   A3      A_FS
-#> 1  2  2.5  1.3  2.101242
-#> 2 -1 -1.5 -2.1 -1.368772
+#> # A tibble: 2 × 4
+#>      A1    A2    A3  A_FS
+#>   <int> <dbl> <dbl> <dbl>
+#> 1     2   2.5   1.3  2.10
+#> 2    -1  -1.5  -2.1 -1.37
 ```
 
 ## Composite Scores
@@ -268,9 +270,11 @@ Composite scores with equal weights can also be added to new data:
 ``` r
 
 add_composite_scores(d, m)
-#>   A1   A2   A3 A_Composite
-#> 1  2  2.5  1.3    2.220935
-#> 2 -1 -1.5 -2.1   -1.761431
+#> # A tibble: 2 × 4
+#>      A1    A2    A3 A_Composite
+#>   <int> <dbl> <dbl>       <dbl>
+#> 1     2   2.5   1.3        2.22
+#> 2    -1  -1.5  -2.1       -1.76
 ```
 
 ## Return lavaan syntax with all parameters set free

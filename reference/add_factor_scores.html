@@ -50,11 +50,12 @@ factor score to observed data.</p>
 <span>  <span class="va">m</span>,</span>
 <span>  mu <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  sigma <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  CI <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  p <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  ci <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  names_suffix <span class="op">=</span> <span class="st">"_FS"</span>,</span>
 <span>  keep_observed_scores <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  <span class="va">CI</span>,</span>
+<span>  <span class="va">p</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -63,7 +64,8 @@ factor score to observed data.</p>
 
 
 <dl><dt id="arg-d">d<a class="anchor" aria-label="anchor" href="#arg-d"></a></dt>
-<dd><p>A data.frame with observed data in standardized form (i.e, z-scores)</p></dd>
+<dd><p>A data.frame, tibble, or matrix with observed data in
+standardized form (i.e, z-scores)</p></dd>
 
 
 <dt id="arg-m">m<a class="anchor" aria-label="anchor" href="#arg-m"></a></dt>
@@ -80,15 +82,11 @@ will also have this mean. Defaults to 0.</p></dd>
 Factor scores will also have this standard deviation. Defaults to 1.</p></dd>
 
 
-<dt id="arg-ci">CI<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
-<dd><p>Add confidence intervals? Defaults to `FALSE`. If `TRUE`,
-for each factor score, a lower and upper bound of the confidence
-interval is created. For example, the lower bound of factor
-score `X` is `X_LB`, and the upper bound is `X_UB`.</p></dd>
-
-
-<dt id="arg-p">p<a class="anchor" aria-label="anchor" href="#arg-p"></a></dt>
-<dd><p>confidence interval proportion. Defaults to 0.95</p></dd>
+<dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
+<dd><p>Confidence level of an interval around each factor score
+(e.g., `.95`), or `NULL` (the default) for no interval. `TRUE` means
+`.95`. The lower bound of factor score `X` is `X_LB`, and the upper bound
+is `X_UB`.</p></dd>
 
 
 <dt id="arg-names-suffix">names_suffix<a class="anchor" aria-label="anchor" href="#arg-names-suffix"></a></dt>
@@ -101,12 +99,18 @@ with the factor scores.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>parameters passed to simstandardized_matrices</p></dd>
+<dd><p>parameters passed to `sim_standardized_matrices()`</p></dd>
+
+
+<dt id="arg-ci-p">CI, p<a class="anchor" aria-label="anchor" href="#arg-ci-p"></a></dt>
+<dd><p>Deprecated. Use `ci` instead: `CI = TRUE, p = .9` is
+`ci = .9`.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>data.frame with observed data and estimated factor scores</p>
+    <p>Observed data and estimated factor scores, as a tibble if `d` is a
+tibble, a matrix if `d` is a matrix, and a data.frame otherwise</p>
     </div>
 
     <div class="section level2">

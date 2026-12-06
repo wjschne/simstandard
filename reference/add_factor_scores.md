@@ -11,11 +11,12 @@ add_factor_scores(
   m,
   mu = 0,
   sigma = 1,
-  CI = FALSE,
-  p = 0.95,
+  ci = NULL,
   names_suffix = "_FS",
   keep_observed_scores = TRUE,
-  ...
+  ...,
+  CI,
+  p
 )
 ```
 
@@ -23,7 +24,8 @@ add_factor_scores(
 
 - d:
 
-  A data.frame with observed data in standardized form (i.e, z-scores)
+  A data.frame, tibble, or matrix with observed data in standardized
+  form (i.e, z-scores)
 
 - m:
 
@@ -39,16 +41,12 @@ add_factor_scores(
   Population standard deviation of the observed scores. Factor scores
   will also have this standard deviation. Defaults to 1.
 
-- CI:
+- ci:
 
-  Add confidence intervals? Defaults to \`FALSE\`. If \`TRUE\`, for each
-  factor score, a lower and upper bound of the confidence interval is
-  created. For example, the lower bound of factor score \`X\` is
-  \`X_LB\`, and the upper bound is \`X_UB\`.
-
-- p:
-
-  confidence interval proportion. Defaults to 0.95
+  Confidence level of an interval around each factor score (e.g.,
+  \`.95\`), or \`NULL\` (the default) for no interval. \`TRUE\` means
+  \`.95\`. The lower bound of factor score \`X\` is \`X_LB\`, and the
+  upper bound is \`X_UB\`.
 
 - names_suffix:
 
@@ -60,11 +58,16 @@ add_factor_scores(
 
 - ...:
 
-  parameters passed to simstandardized_matrices
+  parameters passed to \`sim_standardized_matrices()\`
+
+- CI, p:
+
+  Deprecated. Use \`ci\` instead: \`CI = TRUE, p = .9\` is \`ci = .9\`.
 
 ## Value
 
-data.frame with observed data and estimated factor scores
+Observed data and estimated factor scores, as a tibble if \`d\` is a
+tibble, a matrix if \`d\` is a matrix, and a data.frame otherwise
 
 ## Examples
 

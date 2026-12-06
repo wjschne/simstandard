@@ -15,6 +15,21 @@
   it all meet the threshold. A threshold that leaves a factor with no
   indicators is an error. To get the old composites, leave
   `composite_threshold` as `NULL`.
+- [`add_factor_scores()`](https://wjschne.github.io/simstandard/reference/add_factor_scores.md)
+  and
+  [`add_composite_scores()`](https://wjschne.github.io/simstandard/reference/add_composite_scores.md)
+  return data in the class of `d`: a tibble stays a tibble and a matrix
+  stays a matrix. Before, they always returned a data.frame. Other data
+  frames (including grouped tibbles and data.tables) give a data.frame,
+  as before. To get a data.frame, wrap the call in
+  [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html).
+- In
+  [`add_factor_scores()`](https://wjschne.github.io/simstandard/reference/add_factor_scores.md),
+  `ci` replaces `CI` and `p`: `ci = .95` adds a 95% interval around each
+  factor score, and `ci = NULL` (the default) adds none. `CI` and `p`
+  still work but give a deprecation warning; `CI = TRUE, p = .9` is now
+  `ci = .9`. Code that passed `p` by position (sixth argument) must name
+  it.
 
 ### Other improvements
 
@@ -49,6 +64,12 @@
   no longer gives a tidyselect deprecation warning or a
   [`summarise()`](https://dplyr.tidyverse.org/reference/summarise.html)
   grouping message.
+- With two or more factors and two or more cases, the confidence
+  intervals from
+  [`add_factor_scores()`](https://wjschne.github.io/simstandard/reference/add_factor_scores.md)
+  used the wrong factor’s standard error in some rows (the vector of
+  standard errors was recycled down the rows instead of across the
+  columns). Each factor score now uses its own standard error.
 - [`matrix2lavaan()`](https://wjschne.github.io/simstandard/reference/matrix2lavaan.md)
   leaves out a part whose coefficients are all 0. Before, it wrote
   invalid syntax such as `" =~ "`.
