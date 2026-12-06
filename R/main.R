@@ -18,8 +18,11 @@
 #' higher-order factor, both meet the threshold. Defaults to `NULL`
 #' (all indicators count).
 #' @return list of path and covariance coefficients
+#' @references
+#' Schneider, W. J. (2013). What if we took our models seriously? Estimating
+#' latent scores in individuals. *Journal of Psychoeducational Assessment,
+#' 31*(2), 186–201. \doi{10.1177/0734282913478046}
 #' @examples
-#' library(simstandard)
 #' # lavaan model
 #' m = "Latent_1 =~ 0.8 * Ob_1 + 0.7 * Ob_2 + 0.4 * Ob_3"
 #'
@@ -35,7 +38,8 @@ sim_standardized_matrices <- function(m,
 
   # Check for formative variables
   if (any(pt$op == "<~")) stop(
-    "Formative variables (defined with <~) are not allowed for this function.")
+    "Formative variables (defined with <~) are not allowed for this function.",
+    call. = FALSE)
 
   # Check for user-set variances
   if (any((pt$user != 0) & (pt$lhs == pt$rhs) & (pt$op == "~~"))) {
@@ -57,7 +61,7 @@ sim_standardized_matrices <- function(m,
         "Remove the following parameter:\n"
       ),
       pt_manual_rows
-    ))
+    ), call. = FALSE)
   }
 
 
@@ -77,7 +81,7 @@ sim_standardized_matrices <- function(m,
                "it is assumed to be 0:\n")
       ),
       pt_unset_rows
-    ))
+    ), call. = FALSE)
   }
 
   # Check for paths greater than 1
@@ -102,7 +106,7 @@ sim_standardized_matrices <- function(m,
       pt_greater_rows
     )
 
-    warning(warningmessage)
+    warning(warningmessage, call. = FALSE)
   }
 
 
@@ -208,7 +212,7 @@ sim_standardized_matrices <- function(m,
       max_iterations,
       " iterations because at least one variable had a negative variance: ",
       paste0(colnames(A)[(diag(S) == 0.00000001)], collapse = ", ")
-    ))
+    ), call. = FALSE)
   }
 
   dimnames(S) <- dimnames(A)
@@ -473,8 +477,8 @@ sim_standardized_matrices <- function(m,
 #' @param ... Arguments passed to `sim_standardized_matrices()`. Ignored,
 #' with a warning, if `m` is already its output.
 #' @return tibble with standardized data
+#' @inherit sim_standardized_matrices references
 #' @examples
-#' library(simstandard)
 #' # Lavaan model
 #' m = "Latent_1 =~ 0.8 * Ob_1 + 0.7 * Ob_2 + 0.4 * Ob_3"
 #'
@@ -574,7 +578,6 @@ sim_standardized <- function(
 #' @param m Structural model represented by lavaan syntax
 #' @return character string representing lavaan model
 #' @examples
-#' library(simstandard)
 #' # lavaan model with fixed parameters
 #' m = "
 #' Latent_1 =~ 0.9 * Ob_11 + 0.8 * Ob_12 + 0.7 * Ob_13
@@ -618,8 +621,8 @@ fixed2free <- function(m) {
 #' @param ... Arguments passed to `sim_standardized_matrices()`. Ignored,
 #' with a warning, if `m` is already its output.
 #' @return character string representing lavaan model
+#' @inherit sim_standardized_matrices references
 #' @examples
-#' library(simstandard)
 #' # lavaan model
 #' m = "
 #' Latent_1 =~ 0.9 * Ob_11 + 0.8 * Ob_12 + 0.7 * Ob_13
@@ -658,8 +661,8 @@ model_complete <- function(m, ...) {
 #' `ci = .9`.
 #' @return Observed data and estimated factor scores, as a tibble if `d` is a
 #' tibble, a matrix if `d` is a matrix, and a data.frame otherwise
+#' @inherit sim_standardized_matrices references
 #' @examples
-#' library(simstandard)
 #' # lavaan model
 #' m = "
 #' X =~ 0.9 * X1 + 0.8 * X2 + 0.7 * X3
@@ -706,7 +709,8 @@ add_factor_scores <- function(d,
   v_observed <- rownames(sm$Coefficients$factor_score)
 
   if (!all(v_observed %in% colnames(d))) stop(
-    "Some observed variables specified in the model are missing from the data."
+    "Some observed variables specified in the model are missing from the data.",
+    call. = FALSE
     )
 
   # Get observed data
@@ -759,8 +763,8 @@ add_factor_scores <- function(d,
 #' with a warning, if `m` is already its output.
 #' @return Observed data and composite scores, as a tibble if `d` is a
 #' tibble, a matrix if `d` is a matrix, and a data.frame otherwise
+#' @inherit sim_standardized_matrices references
 #' @examples
-#' library(simstandard)
 #' # lavaan model
 #' m = "
 #' X =~ 0.9 * X1 + 0.8 * X2 + 0.7 * X3
@@ -793,7 +797,8 @@ add_composite_scores <- function(d,
   d_names <- colnames(d)
 
   if (!all(v_observed %in% d_names)) stop(
-    "Some observed variables specified in the model are missing from the data."
+    "Some observed variables specified in the model are missing from the data.",
+    call. = FALSE
     )
 
   # Get observed data
@@ -829,7 +834,6 @@ add_composite_scores <- function(d,
 #' names can be specified in the first column.
 #' @return a character string with lavaan syntax
 #' @examples
-#' library(simstandard)
 #' # Specifying the measurement model:
 #' # For a data.frame, the column names are latent variables,
 #' # and the indicators can be specified as rownames.
@@ -907,7 +911,7 @@ matrix2lavaan <- function(
 
     mcovariances <- as.matrix(covariances[, -1, drop = FALSE])
     rownames(mcovariances) <- colnames(mcovariances)
-    if (!isSymmetric(mcovariances)) stop("covariances must be symmetric.")
+    if (!isSymmetric(mcovariances)) stop("covariances must be symmetric.", call. = FALSE)
 
     # Keep the lower triangle, and the diagonal where it is not 1
     for (j in seq(2, ncol(covariances))) {
@@ -935,6 +939,19 @@ matrix2lavaan <- function(
 #' @param fit An object of class lavaan
 #' @return list of RAM matrices A (asymmetric paths),
 #' S (symmetric paths), and F (filter matrix)
+#' @examples
+#' m <- "
+#' A =~ 0.7 * A1 + 0.8 * A2 + 0.9 * A3
+#' B =~ 0.7 * B1 + 0.8 * B2 + 0.9 * B3
+#' B ~ 0.6 * A
+#' "
+#' # Simulate data, then fit the same model with free parameters
+#' set.seed(1)
+#' d <- sim_standardized(m, n = 500, latent = FALSE, errors = FALSE)
+#' fit <- lavaan::sem(fixed2free(m), data = d)
+#'
+#' # Standardized RAM matrices of the fitted model
+#' lav2ram(fit)
 lav2ram <- function(fit) {
   pt <- lavaan::standardizedSolution(fit)
   pt$id <- seq_len(nrow(pt))
@@ -979,14 +996,15 @@ lav2ram <- function(fit) {
 check_matrix2lavaan <- function(m, mname) {
 
   if (inherits(m, "matrix")) {
-    if (is.null(rownames(m))) stop(paste(mname, "must have row names."))
-    if (is.null(colnames(m))) stop(paste(mname, "must have column names."))
+    if (is.null(rownames(m))) stop(paste(mname, "must have row names."), call. = FALSE)
+    if (is.null(colnames(m))) stop(paste(mname, "must have column names."), call. = FALSE)
     m <- rownames_to_first_column(as.data.frame(m))
   }
 
   if (!inherits(m, "data.frame")) {
     stop(
-      paste(mname, "must be a data.frame, tibble, or matrix."))
+      paste(mname, "must be a data.frame, tibble, or matrix."),
+      call. = FALSE)
   }
 
   if (!inherits(m[[1]], c("character", "factor"))) {
@@ -994,7 +1012,8 @@ check_matrix2lavaan <- function(m, mname) {
       stop(
         paste(mname,
               paste0("must either have indicator variable names ",
-                     "in the first column or as rownames of the data.frame."))
+                     "in the first column or as rownames of the data.frame.")),
+        call. = FALSE
       )
     } else {
       m <- rownames_to_first_column(m)
@@ -1085,8 +1104,8 @@ coefficients2lavaan <- function(d, op, lhs = c("columns", "rows")) {
 #' @param ... Arguments passed to `sim_standardized_matrices()`. Ignored,
 #' with a warning, if `m` is already its output.
 #' @return A correlation matrix
+#' @inherit sim_standardized_matrices references
 #' @examples
-#' library(simstandard)
 #' # lavaan model
 #' m = "Latent_1 =~ 0.8 * Ob_1 + 0.7 * Ob_2 + 0.4 * Ob_3"
 #'
@@ -1134,6 +1153,7 @@ get_model_implied_correlations <- function(m,
 #' @return A matrix of factor score coefficients
 #' @export
 #'
+#' @inherit sim_standardized_matrices references
 #' @examples
 #' m <- "
 #' A =~ 0.5 * A1 + 0.8 * A2 + 0.8 * A3
@@ -1166,6 +1186,7 @@ get_factor_score_coefficients <- function(m,
 #' @return A matrix of validity coefficients
 #' @export
 #'
+#' @inherit sim_standardized_matrices references
 #' @examples
 #' m <- "
 #' A =~ 0.5 * A1 + 0.8 * A2 + 0.8 * A3
@@ -1196,6 +1217,7 @@ get_factor_score_validity <- function(m,
 #' @return A matrix of factor score standard errors
 #' @export
 #'
+#' @inherit sim_standardized_matrices references
 #' @examples
 #' m <- "
 #' A =~ 0.5 * A1 + 0.8 * A2 + 0.8 * A3

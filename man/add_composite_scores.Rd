@@ -20,7 +20,7 @@ add_composite_scores(
 standardized form (i.e, z-scores)}
 
 \item{m}{Structural model represented by lavaan syntax, or the output
-of `sim_standardized_matrices()`}
+of \code{sim_standardized_matrices()}}
 
 \item{mu}{Score means. Composite scores will also have this mean.
 Defaults to 0.}
@@ -33,19 +33,18 @@ this standard deviation. Defaults to 1.}
 \item{keep_observed_scores}{The observed scores are returned along
 with the composite scores.}
 
-\item{...}{Arguments passed to `sim_standardized_matrices()`. Ignored,
-with a warning, if `m` is already its output.}
+\item{...}{Arguments passed to \code{sim_standardized_matrices()}. Ignored,
+with a warning, if \code{m} is already its output.}
 }
 \value{
-Observed data and composite scores, as a tibble if `d` is a
-tibble, a matrix if `d` is a matrix, and a data.frame otherwise
+Observed data and composite scores, as a tibble if \code{d} is a
+tibble, a matrix if \code{d} is a matrix, and a data.frame otherwise
 }
 \description{
 For each latent variable in a structural model, add a
 composite score to observed data.
 }
 \examples{
-library(simstandard)
 # lavaan model
 m = "
 X =~ 0.9 * X1 + 0.8 * X2 + 0.7 * X3
@@ -59,4 +58,9 @@ d <- data.frame(
 
 # Compute composite scores for two cases
 add_composite_scores(d, m)
+}
+\references{
+Schneider, W. J. (2013). What if we took our models seriously? Estimating
+latent scores in individuals. \emph{Journal of Psychoeducational Assessment,
+31}(2), 186–201. \doi{10.1177/0734282913478046}
 }

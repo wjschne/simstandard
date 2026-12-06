@@ -13,6 +13,8 @@
 - `matrix2lavaan()` accepts an ordered factor of variable names in the first column.
 - `sim_standardized()`, `model_complete()`, `add_factor_scores()`, and `add_composite_scores()` accept the output of `sim_standardized_matrices()` as well as lavaan syntax, as the `get_*()` functions already did, so a model's matrices can be computed once and reused. Arguments in `...` are ignored, with a warning, when `m` is already that output.
 - `model_complete()` gains `...`, passed to `sim_standardized_matrices()` (e.g., `max_iterations`).
+- Help pages cite Schneider (2013) for the methods, `lav2ram()` has an example, and code formatting in help pages now renders (it showed backticks before).
+- Error and warning messages no longer start with the internal call that raised them.
 
 ## Bug fixes
 

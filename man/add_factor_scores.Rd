@@ -23,7 +23,7 @@ add_factor_scores(
 standardized form (i.e, z-scores)}
 
 \item{m}{Structural model represented by lavaan syntax, or the output
-of `sim_standardized_matrices()`}
+of \code{sim_standardized_matrices()}}
 
 \item{mu}{Population mean of the observed scores. Factor scores
 will also have this mean. Defaults to 0.}
@@ -32,31 +32,30 @@ will also have this mean. Defaults to 0.}
 Factor scores will also have this standard deviation. Defaults to 1.}
 
 \item{ci}{Confidence level of an interval around each factor score
-(e.g., `.95`), or `NULL` (the default) for no interval. `TRUE` means
-`.95`. The lower bound of factor score `X` is `X_LB`, and the upper bound
-is `X_UB`.}
+(e.g., \code{.95}), or \code{NULL} (the default) for no interval. \code{TRUE} means
+\code{.95}. The lower bound of factor score \code{X} is \code{X_LB}, and the upper bound
+is \code{X_UB}.}
 
 \item{names_suffix}{A character string added to each factor score name}
 
 \item{keep_observed_scores}{The observed scores are returned along
 with the factor scores.}
 
-\item{...}{Arguments passed to `sim_standardized_matrices()`. Ignored,
-with a warning, if `m` is already its output.}
+\item{...}{Arguments passed to \code{sim_standardized_matrices()}. Ignored,
+with a warning, if \code{m} is already its output.}
 
-\item{CI, p}{Deprecated. Use `ci` instead: `CI = TRUE, p = .9` is
-`ci = .9`.}
+\item{CI, p}{Deprecated. Use \code{ci} instead: \verb{CI = TRUE, p = .9} is
+\code{ci = .9}.}
 }
 \value{
-Observed data and estimated factor scores, as a tibble if `d` is a
-tibble, a matrix if `d` is a matrix, and a data.frame otherwise
+Observed data and estimated factor scores, as a tibble if \code{d} is a
+tibble, a matrix if \code{d} is a matrix, and a data.frame otherwise
 }
 \description{
 For each latent variable in a structural model, add an estimated
 factor score to observed data.
 }
 \examples{
-library(simstandard)
 # lavaan model
 m = "
 X =~ 0.9 * X1 + 0.8 * X2 + 0.7 * X3
@@ -70,4 +69,9 @@ d <- data.frame(
 
 # Compute factor scores for two cases
 add_factor_scores(d, m)
+}
+\references{
+Schneider, W. J. (2013). What if we took our models seriously? Estimating
+latent scores in individuals. \emph{Journal of Psychoeducational Assessment,
+31}(2), 186–201. \doi{10.1177/0734282913478046}
 }

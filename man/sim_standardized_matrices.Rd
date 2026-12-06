@@ -16,7 +16,7 @@ than this threshold will not be counted as composite indicators.
 For a higher-order factor, the threshold applies at each level: an
 observed variable counts toward the higher-order composite only if its
 loading on its lower-order factor, and that factor's loading on the
-higher-order factor, both meet the threshold. Defaults to `NULL`
+higher-order factor, both meet the threshold. Defaults to \code{NULL}
 (all indicators count).}
 }
 \value{
@@ -27,15 +27,19 @@ Function that takes a lavaan model with standardized parameters
 and returns a list with model characteristics
 }
 \details{
-This function supports the `~` operator for regressions,
-the `~~` for covariances (but not variances), and the `=~` latent
-variable loadings. It does not support intercepts (e.g,. `y ~ 1`),
+This function supports the \code{~} operator for regressions,
+the \verb{~~} for covariances (but not variances), and the \verb{=~} latent
+variable loadings. It does not support intercepts (e.g,. \code{y ~ 1}),
 thresholds, scaling factors, formative factors, or equality constraints.
 }
 \examples{
-library(simstandard)
 # lavaan model
 m = "Latent_1 =~ 0.8 * Ob_1 + 0.7 * Ob_2 + 0.4 * Ob_3"
 
 sim_standardized_matrices(m)
+}
+\references{
+Schneider, W. J. (2013). What if we took our models seriously? Estimating
+latent scores in individuals. \emph{Journal of Psychoeducational Assessment,
+31}(2), 186–201. \doi{10.1177/0734282913478046}
 }

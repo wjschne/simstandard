@@ -8,10 +8,10 @@ get_model_names(m, ...)
 }
 \arguments{
 \item{m}{Structural model represented by lavaan syntax, or the output
-of `sim_standardized_matrices()`}
+of \code{sim_standardized_matrices()}}
 
-\item{...}{Arguments passed to `sim_standardized_matrices()`. Ignored,
-with a warning, if `m` is already its output.}
+\item{...}{Arguments passed to \code{sim_standardized_matrices()}. Ignored,
+with a warning, if \code{m} is already its output.}
 }
 \value{
 A list of variable names

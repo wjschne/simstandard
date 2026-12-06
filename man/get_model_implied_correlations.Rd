@@ -16,7 +16,7 @@ get_model_implied_correlations(
 }
 \arguments{
 \item{m}{Structural model represented by lavaan syntax, or the output
-of `sim_standardized_matrices()`}
+of \code{sim_standardized_matrices()}}
 
 \item{observed}{Include observed variables}
 
@@ -28,8 +28,8 @@ of `sim_standardized_matrices()`}
 
 \item{composites}{Include composite variables}
 
-\item{...}{Arguments passed to `sim_standardized_matrices()`. Ignored,
-with a warning, if `m` is already its output.}
+\item{...}{Arguments passed to \code{sim_standardized_matrices()}. Ignored,
+with a warning, if \code{m} is already its output.}
 }
 \value{
 A correlation matrix
@@ -39,9 +39,13 @@ Function that takes a lavaan model with standardized parameters and
 returns a model-implied correlation matrix
 }
 \examples{
-library(simstandard)
 # lavaan model
 m = "Latent_1 =~ 0.8 * Ob_1 + 0.7 * Ob_2 + 0.4 * Ob_3"
 
 get_model_implied_correlations(m)
+}
+\references{
+Schneider, W. J. (2013). What if we took our models seriously? Estimating
+latent scores in individuals. \emph{Journal of Psychoeducational Assessment,
+31}(2), 186–201. \doi{10.1177/0734282913478046}
 }

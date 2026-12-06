@@ -8,14 +8,14 @@ get_factor_score_validity_se(m, latent = TRUE, errors = FALSE, ...)
 }
 \arguments{
 \item{m}{Structural model represented by lavaan syntax, or the output
-of `sim_standardized_matrices()`}
+of \code{sim_standardized_matrices()}}
 
 \item{latent}{Include latent variables.}
 
 \item{errors}{Include observed error and latent disturbances variables.}
 
-\item{...}{Arguments passed to `sim_standardized_matrices()`. Ignored,
-with a warning, if `m` is already its output.}
+\item{...}{Arguments passed to \code{sim_standardized_matrices()}. Ignored,
+with a warning, if \code{m} is already its output.}
 }
 \value{
 A matrix of factor score standard errors
@@ -30,4 +30,9 @@ B =~ 0.5 * B1 + 0.8 * B2 + 0.8 * B3
 B ~ 0.5 * A
 "
 get_factor_score_validity_se(m)
+}
+\references{
+Schneider, W. J. (2013). What if we took our models seriously? Estimating
+latent scores in individuals. \emph{Journal of Psychoeducational Assessment,
+31}(2), 186–201. \doi{10.1177/0734282913478046}
 }

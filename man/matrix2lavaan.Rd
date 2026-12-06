@@ -30,7 +30,6 @@ a character string with lavaan syntax
 Create lavaan model syntax from matrix coefficients
 }
 \examples{
-library(simstandard)
 # Specifying the measurement model:
 # For a data.frame, the column names are latent variables,
 # and the indicators can be specified as rownames.

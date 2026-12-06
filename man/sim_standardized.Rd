@@ -18,7 +18,7 @@ sim_standardized(
 }
 \arguments{
 \item{m}{Structural model represented by lavaan syntax, or the output
-of `sim_standardized_matrices()`}
+of \code{sim_standardized_matrices()}}
 
 \item{n}{Number of simulated cases}
 
@@ -34,8 +34,8 @@ of `sim_standardized_matrices()`}
 
 \item{matrices}{Include matrices as attribute of tibble}
 
-\item{...}{Arguments passed to `sim_standardized_matrices()`. Ignored,
-with a warning, if `m` is already its output.}
+\item{...}{Arguments passed to \code{sim_standardized_matrices()}. Ignored,
+with a warning, if \code{m} is already its output.}
 }
 \value{
 tibble with standardized data
@@ -45,16 +45,20 @@ This function takes a lavaan model with standardized parameters
 and simulates latent scores, errors, disturbances, and observed scores.
 }
 \details{
-This function supports the `~` operator for regressions, the `~~` for
-covariances (but not variances), and the `=~` latent variable loadings.
-It does not support intercepts (e.g,. `y ~ 1`), thresholds,
+This function supports the \code{~} operator for regressions, the \verb{~~} for
+covariances (but not variances), and the \verb{=~} latent variable loadings.
+It does not support intercepts (e.g,. \code{y ~ 1}), thresholds,
 scaling factors, formative factors, or equality constraints.
 }
 \examples{
-library(simstandard)
 # Lavaan model
 m = "Latent_1 =~ 0.8 * Ob_1 + 0.7 * Ob_2 + 0.4 * Ob_3"
 
 # simulate 10 cases
 sim_standardized(m, n = 10)
+}
+\references{
+Schneider, W. J. (2013). What if we took our models seriously? Estimating
+latent scores in individuals. \emph{Journal of Psychoeducational Assessment,
+31}(2), 186–201. \doi{10.1177/0734282913478046}
 }

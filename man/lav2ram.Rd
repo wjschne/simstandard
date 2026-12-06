@@ -16,3 +16,17 @@ S (symmetric paths), and F (filter matrix)
 \description{
 Extract standardized RAM matrices from a lavaan object
 }
+\examples{
+m <- "
+A =~ 0.7 * A1 + 0.8 * A2 + 0.9 * A3
+B =~ 0.7 * B1 + 0.8 * B2 + 0.9 * B3
+B ~ 0.6 * A
+"
+# Simulate data, then fit the same model with free parameters
+set.seed(1)
+d <- sim_standardized(m, n = 500, latent = FALSE, errors = FALSE)
+fit <- lavaan::sem(fixed2free(m), data = d)
+
+# Standardized RAM matrices of the fitted model
+lav2ram(fit)
+}

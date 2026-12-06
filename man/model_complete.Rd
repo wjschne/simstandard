@@ -10,10 +10,10 @@ model_complete(m, ...)
 }
 \arguments{
 \item{m}{Structural model represented by lavaan syntax, or the output
-of `sim_standardized_matrices()`}
+of \code{sim_standardized_matrices()}}
 
-\item{...}{Arguments passed to `sim_standardized_matrices()`. Ignored,
-with a warning, if `m` is already its output.}
+\item{...}{Arguments passed to \code{sim_standardized_matrices()}. Ignored,
+with a warning, if \code{m} is already its output.}
 }
 \value{
 character string representing lavaan model
@@ -24,7 +24,6 @@ loadings and returns a complete lavaan model syntax with
 standardized variances
 }
 \examples{
-library(simstandard)
 # lavaan model
 m = "
 Latent_1 =~ 0.9 * Ob_11 + 0.8 * Ob_12 + 0.7 * Ob_13
@@ -34,4 +33,9 @@ Latent_2 ~ 0.6 * Latent_1
 # Same lavaan syntax, but with standardized variances
 m_complete <- model_complete(m)
 cat(m_complete)
+}
+\references{
+Schneider, W. J. (2013). What if we took our models seriously? Estimating
+latent scores in individuals. \emph{Journal of Psychoeducational Assessment,
+31}(2), 186–201. \doi{10.1177/0734282913478046}
 }

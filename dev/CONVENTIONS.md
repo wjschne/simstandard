@@ -164,7 +164,9 @@ Roxygen comments may contain UTF-8.
 
 **DOC-5: The method is cited.** Help pages for functions that compute
 factor scores, composite scores, or the standardized solution cite
-Schneider (2013) <doi:10.1177/0734282913478046> under `@references`.
+Schneider (2013) <doi:10.1177/0734282913478046> under `@references`,
+written once in `sim_standardized_matrices()` and pulled in elsewhere with
+`@inherit sim_standardized_matrices references`.
 
 **DOC-6: The tutorial vignette and help pages agree.** When the vignette
 shows a function's arguments or output, a change to them updates the
@@ -195,7 +197,7 @@ loadings), not only `expect_silent()`. Simulation tests set a seed with
 **CODE-1:** tidyverse style, roxygen2 with markdown.
 
 **CODE-2: Errors, warnings, and messages** use `stop()`, `warning()`, and
-`message()` with `call. = FALSE`, and say what is wrong and how to fix it,
+`message()` with `call. = FALSE` (`message()` has no `call.`), and say what is wrong and how to fix it,
 listing the offending parameters in lavaan syntax (MOD-3). (Whether to
 move to cli, as apa7 did, is an open decision; see `dev/priorities.md`.)
 
@@ -239,13 +241,18 @@ as ARG-5), 6 (`add_*()` return the class of `d`, recorded under RET-1),
 documented as passed to `sim_standardized_matrices()` everywhere), and 7
 (`inherits()` everywhere, through `as_simstandard()`).
 
+Resolved on 2026-12-05: 8 (no `library()` calls in examples; `lav2ram()`
+has an example), 9 (Schneider, 2013, under `@references` in
+`sim_standardized_matrices()` and inherited by the functions that use its
+solution), and 12 (`call. = FALSE` on every error and warning; cli stays
+an open question in `dev/priorities.md`). Found and fixed while doing 9:
+roxygen markdown was off (CODE-1), so backticks showed literally in help
+pages; `Roxygen: list(markdown = TRUE)` is now in `DESCRIPTION`.
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
 | 5 | ARG-1 | `matrix2lavaan()` has no data or model first argument (`measurement_model`, `structural_model`, `covariances`). | Accept as an exception: it builds a model rather than taking one. |
-| 8 | DOC-3 | Every example calls `library(simstandard)`; `lav2ram()` has no example. | Drop the `library()` calls; add a `lav2ram()` example guarded for speed. |
-| 9 | DOC-5 | No help page has `@references`. | Add Schneider (2013) to the functions that compute scores or the solution. |
 | 10 | TEST-1 | All tests are in `tests/testthat/testthat.R`. | Split into `test-*.R` files; several tests share a name ("add_factor_scores and add_composite_scores" appears three times). |
 | 11 | TEST-3 | Most tests use only `expect_silent()`, which let the `composite_threshold` and `errors = TRUE` bugs through. | Add value checks (see `dev/priorities.md`). |
-| 12 | CODE-2 | Errors and warnings use `stop(paste0(...))` without `call. = FALSE`. | Add `call. = FALSE`, or move to cli. |
 | 13 | CODE-4 | All code is in `R/main.R`, with headings only inside `sim_standardized_matrices()`. | Split by topic (simulation, scores, syntax helpers, `get_*()`), in a commit that changes nothing else, listed in `.git-blame-ignore-revs`. |
 | 14 | NEWS-1 | Past NEWS entries are flat lists without headings. | Use the headings from 0.7.0 on; leave older entries as they are. |
