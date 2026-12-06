@@ -20,6 +20,15 @@
 
 - Changed Depends field from R (\>= 3.4.0) to R (\>= 3.5.0) because of
   dependency on mvtnorm package.
+- [`fixed2free()`](https://wjschne.github.io/simstandard/reference/fixed2free.md)
+  and
+  [`matrix2lavaan()`](https://wjschne.github.io/simstandard/reference/matrix2lavaan.md)
+  are written in base R, so simstandard no longer needs dplyr, tidyr,
+  purrr, or rlang. Before, the core functions failed if dplyr and tidyr
+  (listed only in Suggests) were not installed. The syntax they return
+  is unchanged.
+- [`matrix2lavaan()`](https://wjschne.github.io/simstandard/reference/matrix2lavaan.md)
+  accepts an ordered factor of variable names in the first column.
 
 ### Bug fixes
 
@@ -37,7 +46,12 @@
   [`get_model_names()`](https://wjschne.github.io/simstandard/reference/get_model_names.md)
   no longer lists them in `v_factor_score_error`.
 - [`fixed2free()`](https://wjschne.github.io/simstandard/reference/fixed2free.md)
-  no longer gives a tidyselect deprecation warning.
+  no longer gives a tidyselect deprecation warning or a
+  [`summarise()`](https://dplyr.tidyverse.org/reference/summarise.html)
+  grouping message.
+- [`matrix2lavaan()`](https://wjschne.github.io/simstandard/reference/matrix2lavaan.md)
+  leaves out a part whose coefficients are all 0. Before, it wrote
+  invalid syntax such as `" =~ "`.
 
 ## simstandard 0.6.3 *2021-05-07*
 

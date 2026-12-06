@@ -46,6 +46,10 @@
 <div class="section level3">
 <h3 id="other-improvements-0-7-0">Other improvements<a class="anchor" aria-label="anchor" href="#other-improvements-0-7-0"></a></h3>
 <ul><li>Changed Depends field from R (&gt;= 3.4.0) to R (&gt;= 3.5.0) because of dependency on mvtnorm package.</li>
+<li>
+<code><a href="../reference/fixed2free.html">fixed2free()</a></code> and <code><a href="../reference/matrix2lavaan.html">matrix2lavaan()</a></code> are written in base R, so simstandard no longer needs dplyr, tidyr, purrr, or rlang. Before, the core functions failed if dplyr and tidyr (listed only in Suggests) were not installed. The syntax they return is unchanged.</li>
+<li>
+<code><a href="../reference/matrix2lavaan.html">matrix2lavaan()</a></code> accepts an ordered factor of variable names in the first column.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-0-7-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-7-0"></a></h3>
@@ -53,7 +57,9 @@
 <li>
 <code><a href="../reference/get_factor_score_coefficients.html">get_factor_score_coefficients()</a></code>, <code><a href="../reference/get_factor_score_validity.html">get_factor_score_validity()</a></code>, and <code><a href="../reference/get_factor_score_validity_se.html">get_factor_score_validity_se()</a></code> with <code>errors = TRUE</code> no longer fail (or return <code>NA</code>) when the model has an observed outcome that is not an indicator (e.g., <code>y ~ 0.5 * A</code>). Such errors have no factor scores, so they are left out, and <code><a href="../reference/get_model_names.html">get_model_names()</a></code> no longer lists them in <code>v_factor_score_error</code>.</li>
 <li>
-<code><a href="../reference/fixed2free.html">fixed2free()</a></code> no longer gives a tidyselect deprecation warning.</li>
+<code><a href="../reference/fixed2free.html">fixed2free()</a></code> no longer gives a tidyselect deprecation warning or a <code><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise()</a></code> grouping message.</li>
+<li>
+<code><a href="../reference/matrix2lavaan.html">matrix2lavaan()</a></code> leaves out a part whose coefficients are all 0. Before, it wrote invalid syntax such as <code>" =~ "</code>.</li>
 </ul></div>
 </div>
     <div class="section level2">
