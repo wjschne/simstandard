@@ -12,7 +12,7 @@ Last reviewed: 2026-12-05
 - [x] (done 2026-12-05: both functions rewritten in base R with identical output; purrr and rlang dropped from Imports too) Resolve CONVENTIONS open inconsistency 1 (`dplyr` and `tidyr` used in package code but listed in Suggests). `R CMD check` with only hard dependencies installed would fail.
 - [x] (done 2026-12-05: `R CMD check --as-cran` clean locally, vignette rebuilt; Quarto set up in the R-CMD-check and pkgdown workflows) Finish the Quarto vignette: set `VignetteBuilder: quarto` and add `quarto` to Suggests (the engine is `quarto::html` but `DESCRIPTION` still says `knitr`); add `^vignettes/.*_files$` and the rendered `vignettes/simstandard_tutorial.html` to `.Rbuildignore`; check that `ModelFigure*` images still render.
 - [ ] Decide whether `fixdocs.R` (PNG-to-SVG renaming for pkgdown) is still needed with the Quarto vignette; it has a bug (`seq_len(newsrc)` should be `seq_along(newsrc)`). Delete it if not.
-- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Drafted 2026-12-05 with 14 open; 5 open after 1, 2, 3, 4, 6, 7, 8, 9, and 12 were resolved.
+- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Drafted 2026-12-05 with 14 open; 3 open after 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, and 12 were resolved.
 - [ ] Update `DESCRIPTION`: "standardized loading" should be "standardized loadings"; run `devtools::document()` to update `RoxygenNote`; check that `R (>= 3.5.0)` still matches the dependencies.
 - [ ] NEWS.md: entries for everything since 0.6.3, under the NEWS-1 headings.
 - [ ] Run `R CMD check --as-cran` locally with 0 errors, 0 warnings, and 0 notes.
@@ -47,10 +47,10 @@ From the open inconsistencies in `dev/CONVENTIONS.md`.
 
 ## Tests
 
-- [ ] Split `tests/testthat/testthat.R` into `test-*.R` files and give tests unique names (CONVENTIONS 10).
-- [ ] Value tests (CONVENTIONS 11): implied correlations equal products of paths; residual variances make every variance 1; factor score validity matches a closed form for a one-factor model; simulated correlations are close to `R` for large `n` with a seed; `add_factor_scores()` CI bounds equal the score ± *z* × *SE* × `sigma`.
+- [x] Split `tests/testthat/testthat.R` into `test-*.R` files and give tests unique names (CONVENTIONS 10; done 2026-12-05).
+- [x] (done 2026-12-05, CONVENTIONS 11) Value tests: implied correlations equal products of paths; residual variances make every variance 1; factor score validity matches a closed form for a one-factor model; simulated correlations are close to `R` for large `n` with a seed; `add_factor_scores()` CI bounds equal the score ± *z* × *SE* × `sigma`.
 - [ ] Tests for single-variable cases that rely on `drop = FALSE` (RET-4): one indicator, one latent variable, a model with only observed variables.
-- [ ] Tests for each warning and error message by text (TEST-2), including the plural forms.
+- [ ] Tests for each warning and error message by text (TEST-2), including the plural forms. (Every message is matched by text since 2026-12-05; the plural forms are not tested yet.)
 
 ## Documentation
 

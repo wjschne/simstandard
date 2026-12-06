@@ -87,3 +87,57 @@ test_that("sim_standardized() output can be piped into add_*()", {
   d <- sim_standardized(m_two, n = 10, latent = FALSE, errors = FALSE)
   expect_s3_class(add_factor_scores(d, m_two), "tbl_df")
 })
+
+# Values, names, and checks ----
+
+test_that("factor and composite scores apply their coefficients", {
+  fs <- add_factor_scores(d_two, m_two, keep_observed_scores = FALSE)
+  w_fs <- get_factor_score_coefficients(m_two)
+  expect_equal(unname(as.matrix(fs)),
+               unname(as.matrix(d_two[, rownames(w_fs)]) %*% w_fs))
+
+  cs <- add_composite_scores(d_two, m_two, keep_observed_scores = FALSE)
+  w_cs <- sim_standardized_matrices(m_two)$Coefficients$composite_score
+  expect_equal(unname(as.matrix(cs)),
+               unname(as.matrix(d_two[, rownames(w_cs)]) %*% w_cs))
+})
+
+test_that("mu and sigma put scores on the metric of the observed scores", {
+  m <- "A =~ 0.8 * A1 + 0.8 * A2 + 0.8 * A3"
+  d_ss <- data.frame(A1 = 115, A2 = 115, A3 = 115) %>%
+    add_composite_scores(m, mu = 100, sigma = 15) %>%
+    add_factor_scores(m, mu = 100, sigma = 15)
+  d_z <- data.frame(A1 = 1, A2 = 1, A3 = 1) %>%
+    add_composite_scores(m) %>%
+    add_factor_scores(m)
+  expect_equal(d_ss$A_Composite, d_z$A_Composite * 15 + 100)
+  expect_equal(d_ss$A_FS, d_z$A_FS * 15 + 100)
+})
+
+test_that("names_suffix renames the new scores", {
+  m <- "A =~ 0.8 * A1 + 0.8 * A2 + 0.8 * A3"
+  d <- data.frame(A1 = 115, A2 = 115, A3 = 115)
+  expect_equal(colnames(add_composite_scores(d, m, names_suffix = "_cs"))[4],
+               "A_cs")
+  expect_equal(
+    colnames(add_factor_scores(d, m, names_suffix = "_factor_score"))[4],
+    "A_factor_score")
+})
+
+test_that("keep_observed_scores = FALSE returns only the new scores", {
+  m <- "X =~ 0.9 * X1 + 0.8 * X2 + 0.7 * X3"
+  d <- data.frame(X1 = c(1.2, -1.2), X2 = c(1.5, -1.8), X3 = c(1.8, -1.1))
+  d_composite <- add_composite_scores(d, m, keep_observed_scores = FALSE,
+                                      names_suffix = "")
+  expect_equal(colnames(d_composite), "X")
+  d_fs <- add_factor_scores(d, m, keep_observed_scores = FALSE, ci = 0.95)
+  expect_equal(colnames(d_fs), c("X_FS", "X_FS_LB", "X_FS_UB"))
+})
+
+test_that("observed variables missing from the data are an error", {
+  m <- "A =~ 0.5 * A1 + 0.8 * A2 + 0.8 * A3"
+  d <- data.frame(A1 = 1, A2 = 2)
+  msg <- "Some observed variables specified in the model are missing from the data\\."
+  expect_error(add_composite_scores(d, m), msg)
+  expect_error(add_factor_scores(d, m), msg)
+})

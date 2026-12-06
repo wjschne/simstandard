@@ -85,3 +85,48 @@ test_that("check_matrix2lavaan() accepts an ordered factor of names", {
   m <- data.frame(I = factor(c("a", "b"), ordered = TRUE), F = c(0.6, 0.7))
   expect_equal(matrix2lavaan(m), "F =~ 0.6 * a + 0.7 * b\n\n")
 })
+
+test_that("matrix2lavaan() checks its input", {
+  s <- matrix(0.5, nrow = 1, ncol = 1, dimnames = list("Y", "X"))
+  sigma <- matrix(c(1, 0.3, 0.3, 1), 2,
+                  dimnames = list(c("B", "C"), c("B", "C")))
+  m <- data.frame(X = c(0.7, 0.8, 0, 0), Y = c(0, 0, 0.8, 0.9))
+
+  expect_error(
+    matrix2lavaan(m, s, sigma),
+    paste0("Measurement model must either have indicator variable names ",
+           "in the first column or as rownames of the data.frame.")
+  )
+
+  rownames(m) <- c("A", "B", "C", "D")
+  m <- as.matrix(m)
+  m_no_colnames <- m
+  colnames(m_no_colnames) <- NULL
+  expect_error(matrix2lavaan(m_no_colnames, s, sigma),
+               "Measurement model must have column names.")
+  m_no_rownames <- m
+  rownames(m_no_rownames) <- NULL
+  expect_error(matrix2lavaan(m_no_rownames, s, sigma),
+               "Measurement model must have row names.")
+  expect_error(matrix2lavaan(as.list(m), s, sigma),
+               "Measurement model must be a data.frame, tibble, or matrix.")
+})
+
+test_that("matrix2lavaan() requires symmetric covariances", {
+  m <- data.frame(Indicators = c("A", "B", "C", "D"),
+                  X = c(0.7, 0.8, 0, 0),
+                  Y = c(0, 0, 0.8, 0.9))
+  s <- matrix(0.5, nrow = 1, ncol = 1, dimnames = list("Y", "X"))
+  sigma <- matrix(c(1, 0.31, 0.3, 1), 2,
+                  dimnames = list(c("B", "C"), c("B", "C")))
+  expect_error(matrix2lavaan(m, s, sigma), "covariances must be symmetric.")
+})
+
+test_that("matrix2lavaan() output round-trips through sim_standardized_matrices()", {
+  m <- data.frame(Indicators = c("A", "B", "C", "D"),
+                  X = c(0.7, 0.8, 0, 0),
+                  Y = c(0, 0, 0.8, 0.9))
+  s <- matrix(0.5, nrow = 1, ncol = 1, dimnames = list("Y", "X"))
+  fit <- sim_standardized_matrices(matrix2lavaan(m, s))
+  expect_equal(fit$Correlations$R[["A", "C"]], 0.7 * 0.5 * 0.8)
+})

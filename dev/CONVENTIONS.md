@@ -249,10 +249,13 @@ an open question in `dev/priorities.md`). Found and fixed while doing 9:
 roxygen markdown was off (CODE-1), so backticks showed literally in help
 pages; `Roxygen: list(markdown = TRUE)` is now in `DESCRIPTION`.
 
+Resolved on 2026-12-05: 10 (`tests/testthat/testthat.R` split into
+`test-*.R` files by topic, with unique test names) and 11 (every
+`expect_silent()` replaced by checks of values derived from the model;
+line coverage 98.2% to 99.6%).
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
 | 5 | ARG-1 | `matrix2lavaan()` has no data or model first argument (`measurement_model`, `structural_model`, `covariances`). | Accept as an exception: it builds a model rather than taking one. |
-| 10 | TEST-1 | All tests are in `tests/testthat/testthat.R`. | Split into `test-*.R` files; several tests share a name ("add_factor_scores and add_composite_scores" appears three times). |
-| 11 | TEST-3 | Most tests use only `expect_silent()`, which let the `composite_threshold` and `errors = TRUE` bugs through. | Add value checks (see `dev/priorities.md`). |
 | 13 | CODE-4 | All code is in `R/main.R`, with headings only inside `sim_standardized_matrices()`. | Split by topic (simulation, scores, syntax helpers, `get_*()`), in a commit that changes nothing else, listed in `.git-blame-ignore-revs`. |
 | 14 | NEWS-1 | Past NEWS entries are flat lists without headings. | Use the headings from 0.7.0 on; leave older entries as they are. |
