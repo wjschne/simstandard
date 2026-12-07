@@ -21,7 +21,6 @@ Imports:
     stats,
     tibble
 Suggests: 
-    covr,
     dplyr,
     forcats,
     ggplot2,

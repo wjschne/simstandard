@@ -3,7 +3,6 @@
 ^vignettes/ModelFigure\.tex$
 ^vignettes/ModelFigure\.svg$
 ^cran-comments\.md$
-^codecov\.yml$
 ^appveyor\.yml$
 ^\.travis\.yml$
 ^docs$
