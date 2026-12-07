@@ -1,0 +1,5 @@
+# Commits that only move or reformat code. GitHub skips them in blame;
+# locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Split R/main.R into files by topic (CODE-4)
+ca67df86d96b33c1d3665232f2548b81218e8839

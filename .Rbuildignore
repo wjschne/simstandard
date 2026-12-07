@@ -22,3 +22,4 @@
 ^CLAUDE\.md$
 ^vignettes/.*_files$
 ^vignettes/.*\.html$
+^\.git-blame-ignore-revs$

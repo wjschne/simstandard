@@ -12,7 +12,7 @@ Last reviewed: 2026-12-05
 - [x] (done 2026-12-05: both functions rewritten in base R with identical output; purrr and rlang dropped from Imports too) Resolve CONVENTIONS open inconsistency 1 (`dplyr` and `tidyr` used in package code but listed in Suggests). `R CMD check` with only hard dependencies installed would fail.
 - [x] (done 2026-12-05: `R CMD check --as-cran` clean locally, vignette rebuilt; Quarto set up in the R-CMD-check and pkgdown workflows) Finish the Quarto vignette: set `VignetteBuilder: quarto` and add `quarto` to Suggests (the engine is `quarto::html` but `DESCRIPTION` still says `knitr`); add `^vignettes/.*_files$` and the rendered `vignettes/simstandard_tutorial.html` to `.Rbuildignore`; check that `ModelFigure*` images still render.
 - [ ] Decide whether `fixdocs.R` (PNG-to-SVG renaming for pkgdown) is still needed with the Quarto vignette; it has a bug (`seq_len(newsrc)` should be `seq_along(newsrc)`). Delete it if not.
-- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Drafted 2026-12-05 with 14 open; 3 open after 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, and 12 were resolved.
+- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Drafted 2026-12-05 with 14 open; 2 open after 1-4 and 6-13 were resolved.
 - [ ] Update `DESCRIPTION`: "standardized loading" should be "standardized loadings"; run `devtools::document()` to update `RoxygenNote`; check that `R (>= 3.5.0)` still matches the dependencies.
 - [ ] NEWS.md: entries for everything since 0.6.3, under the NEWS-1 headings.
 - [ ] Run `R CMD check --as-cran` locally with 0 errors, 0 warnings, and 0 notes.
@@ -43,7 +43,7 @@ From the open inconsistencies in `dev/CONVENTIONS.md`.
 - [x] Replace `tidyr::gather()` (superseded) in `matrix2lavaan()`, or rewrite it in base R with `fixed2free()` (done 2026-12-05, base R).
 - [ ] Decide whether to keep re-exporting `%>%` (and the `magrittr` Import) or use the native pipe internally and require R >= 4.1. Dropping the re-export would break users who rely on `simstandard::"%>%"`, so it needs a NEWS entry.
 - [ ] `str_affix()` can become `paste0(..., recycle0 = TRUE)` if R >= 4.0.1 is required.
-- [ ] Split `R/main.R` by topic (CONVENTIONS 13), after the bug fixes, in a commit that changes nothing else.
+- [x] Split `R/main.R` by topic (CONVENTIONS 13), after the bug fixes, in a commit that changes nothing else (done 2026-12-06: ca67df8, listed in `.git-blame-ignore-revs`).
 
 ## Tests
 

@@ -211,7 +211,19 @@ mvtnorm, tibble, stats, and magrittr (for the `%>%` re-export).
 written as RStudio sections (`# Heading ----`). A heading names what its
 functions do (e.g., `# Factor and composite scores ----`), not the kind of
 function. Exported functions come first, followed by the internal
-functions they use.
+functions they use. Files are split by topic:
+
+| File | Contents |
+|---|---|
+| `R/sim_standardized_matrices.R` | The solver, `as_simstandard()`, and `str_affix()` |
+| `R/sim_standardized.R` | Simulated data |
+| `R/scores.R` | `add_*()` and their helpers |
+| `R/model_properties.R` | `get_*()` and `factor_score_names()` |
+| `R/syntax.R` | `fixed2free()`, `model_complete()`, `matrix2lavaan()`, and their helpers |
+| `R/lav2ram.R` | `lav2ram()` |
+
+A commit that only moves or reformats code changes nothing else, and its
+full hash goes in `.git-blame-ignore-revs` in the next commit.
 
 **CODE-5: Internal functions are documented with `@noRd`** (or
 `@keywords internal` when a help page is wanted) and are not exported.
@@ -254,8 +266,11 @@ Resolved on 2026-12-05: 10 (`tests/testthat/testthat.R` split into
 `expect_silent()` replaced by checks of values derived from the model;
 line coverage 98.2% to 99.6%).
 
+Resolved on 2026-12-06: 13 (`R/main.R` split into six files by topic in
+ca67df8, which moves code only; listed in `.git-blame-ignore-revs`; the
+files are listed under CODE-4).
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
 | 5 | ARG-1 | `matrix2lavaan()` has no data or model first argument (`measurement_model`, `structural_model`, `covariances`). | Accept as an exception: it builds a model rather than taking one. |
-| 13 | CODE-4 | All code is in `R/main.R`, with headings only inside `sim_standardized_matrices()`. | Split by topic (simulation, scores, syntax helpers, `get_*()`), in a commit that changes nothing else, listed in `.git-blame-ignore-revs`. |
 | 14 | NEWS-1 | Past NEWS entries are flat lists without headings. | Use the headings from 0.7.0 on; leave older entries as they are. |
