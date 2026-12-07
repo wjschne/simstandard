@@ -19,8 +19,8 @@ Last reviewed: 2026-12-06
 - [ ] Run `devtools::check_win_devel()` and the rhub checks (`.github/workflows/rhub.yaml`).
 - [x] Run `spelling::spell_check_package()` and `urlchecker::url_check()`. (done 2026-12-06: no typos, words added to `inst/WORDLIST`; all 10 URLs correct)
 - [x] Rebuild the README and the pkgdown site (the workflow deploys it). (README rebuilt 2026-12-06; pkgdown deploys on push)
-- [ ] Rewrite `cran-comments.md` (it lists R 4.0.3 and Travis CI). Drafted 2026-12-06; fill in the TODOs (win-builder, R-hub, GitHub Windows, kfa) before submitting.
-- [ ] Fix CI: R-CMD-check failed on Windows (the Quarto vignette's R session couldn't find the package) and test-coverage failed at the Codecov upload (no token). Windows fixed in the workflows 2026-12-06 (confirm it passes); Codecov dropped 2026-12-06 to match the other packages (workflow, `codecov.yml`, badge, and `covr` in Suggests removed; check coverage locally with `covr::package_coverage()`).
+- [ ] Rewrite `cran-comments.md` (it lists R 4.0.3 and Travis CI). Drafted 2026-12-06; fill in the TODOs (win-builder, R-hub, kfa) before submitting.
+- [x] (done 2026-12-07: all five R-CMD-check jobs pass, Windows included, on 23d5108) Fix CI: R-CMD-check failed on Windows (the Quarto vignette's R session couldn't find the package) and test-coverage failed at the Codecov upload (no token). Windows fixed in the workflows 2026-12-06; Codecov dropped 2026-12-06 to match the other packages (workflow, `codecov.yml`, badge, and `covr` in Suggests removed; check coverage locally with `covr::package_coverage()`).
 - [ ] Before building the tarball to submit, install the development version (`devtools::install()`). Quarto's R session loads the installed simstandard, so an older installed version ends up in the built vignette.
 - [ ] Run a reverse-dependency check (FCO, ggdiagram, kfa, unusualprofile), e.g. with revdepcheck.
 - [ ] Push the `v0.6.3` tag, and tag `v0.7.0` once CRAN accepts it.

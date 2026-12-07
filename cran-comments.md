@@ -9,8 +9,7 @@ moves the tutorial vignette to Quarto. See NEWS.md.
 
 - Local: Windows 11, R 4.6.2
 - GitHub Actions: macOS (release), Windows (release), Ubuntu (devel, release,
-  oldrel-1). TODO: confirm Windows passes after the workflow fix that
-  installs the package before building the Quarto vignette.
+  oldrel-1)
 - win-builder: TODO (devel and release)
 - R-hub: TODO
 
