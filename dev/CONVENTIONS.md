@@ -223,7 +223,10 @@ functions they use. Files are split by topic:
 | `R/lav2ram.R` | `lav2ram()` |
 
 A commit that only moves or reformats code changes nothing else, and its
-full hash goes in `.git-blame-ignore-revs` in the next commit.
+full hash goes in `.git-blame-ignore-revs` in the next commit. The ignore
+list skips such commits only for lines that stay in the same file; for
+code moved to another file (as from `R/main.R`), use `git blame -C -C`,
+which follows lines across files to the commit that wrote them.
 
 **CODE-5: Internal functions are documented with `@noRd`** (or
 `@keywords internal` when a help page is wanted) and are not exported.
