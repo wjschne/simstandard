@@ -40,6 +40,9 @@ object; see ARG-3); `d` for a data frame of observed scores; `fit` for a
 fitted `lavaan` object. Functions that add columns to data (`add_*()`)
 take `d` first and `m` second, so they work in a pipe.
 *Why:* the name tells users what to pipe in.
+*Exception:* `matrix2lavaan()` builds a model rather than taking one, so
+its arguments name the parts it builds from (`measurement_model`,
+`structural_model`, `covariances`).
 
 **ARG-2: The same idea has the same name, and the same default, everywhere.**
 
@@ -236,6 +239,8 @@ which follows lines across files to the commit that wrote them.
 **NEWS-1:** Entries for a version go under these headings, in this order,
 leaving out empty ones: "Changes that can affect existing code", "New
 functions", "Other improvements", "Bug fixes".
+*Exception:* entries for versions before 0.7.0 are flat lists and stay as
+they are.
 
 **NEWS-2:** An entry says what changed, what happened before, and how to
 get the old behavior if it changed.
@@ -271,9 +276,11 @@ line coverage 98.2% to 99.6%).
 
 Resolved on 2026-12-06: 13 (`R/main.R` split into six files by topic in
 ca67df8, which moves code only; listed in `.git-blame-ignore-revs`; the
-files are listed under CODE-4).
+files are listed under CODE-4), 5 (accepted as an exception under ARG-1:
+`matrix2lavaan()` builds a model rather than taking one), and 14 (accepted
+as an exception under NEWS-1: entries before 0.7.0 stay flat lists).
+
+No inconsistencies are open. Add new departures to this table:
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 5 | ARG-1 | `matrix2lavaan()` has no data or model first argument (`measurement_model`, `structural_model`, `covariances`). | Accept as an exception: it builds a model rather than taking one. |
-| 14 | NEWS-1 | Past NEWS entries are flat lists without headings. | Use the headings from 0.7.0 on; leave older entries as they are. |
