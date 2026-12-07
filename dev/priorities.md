@@ -2,24 +2,28 @@
 
 Working checklist for simstandard development. Check items off (`- [x]`) as they are finished, and add new items under the right section. Keep finished items in place until the next release, then move them to the **Done** section (and to NEWS.md).
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-06
 
 ## Before the next CRAN release (0.7.0)
 
-- [ ] Confirm the version on CRAN and the last submission (NEWS.md ends at 0.6.3, `CRAN-RELEASE` refers to the 2021-05-07 submission, and `cran-comments.md` reports a check of 0.6.4). Delete `CRAN-RELEASE` once the 0.6.x release is tagged; `devtools::submit_cran()` now writes `CRAN-SUBMISSION`.
-- [ ] Commit the work in progress: the `DESCRIPTION` reformatting, the named residual vectors and solver comments in `R/main.R`, and the move of the tutorial from `.Rmd` to `.qmd`. The named vectors change what `get_model_names()` returns (its vectors now have names), so add a NEWS entry.
+- [x] (done 2026-12-06: 0.6.3 is on CRAN, published 2021-05-07; 0.6.4 was never released; tagged `v0.6.3` at 92fc401 (local, not pushed); `CRAN-RELEASE` deleted) Confirm the version on CRAN and the last submission (NEWS.md ends at 0.6.3, `CRAN-RELEASE` refers to the 2021-05-07 submission, and `cran-comments.md` reports a check of 0.6.4). Delete `CRAN-RELEASE` once the 0.6.x release is tagged; `devtools::submit_cran()` now writes `CRAN-SUBMISSION`.
+- [x] (done 2026-12-05; NEWS entry for the named vectors added 2026-12-06) Commit the work in progress: the `DESCRIPTION` reformatting, the named residual vectors and solver comments in `R/main.R`, and the move of the tutorial from `.Rmd` to `.qmd`. The named vectors change what `get_model_names()` returns (its vectors now have names), so add a NEWS entry.
 - [x] Fix the bugs below marked *release blocker* (done 2026-12-05).
 - [x] (done 2026-12-05: both functions rewritten in base R with identical output; purrr and rlang dropped from Imports too) Resolve CONVENTIONS open inconsistency 1 (`dplyr` and `tidyr` used in package code but listed in Suggests). `R CMD check` with only hard dependencies installed would fail.
 - [x] (done 2026-12-05: `R CMD check --as-cran` clean locally, vignette rebuilt; Quarto set up in the R-CMD-check and pkgdown workflows) Finish the Quarto vignette: set `VignetteBuilder: quarto` and add `quarto` to Suggests (the engine is `quarto::html` but `DESCRIPTION` still says `knitr`); add `^vignettes/.*_files$` and the rendered `vignettes/simstandard_tutorial.html` to `.Rbuildignore`; check that `ModelFigure*` images still render.
-- [ ] Decide whether `fixdocs.R` (PNG-to-SVG renaming for pkgdown) is still needed with the Quarto vignette; it has a bug (`seq_len(newsrc)` should be `seq_along(newsrc)`). Delete it if not.
-- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Drafted 2026-12-05 with 14 open; all resolved by 2026-12-06 (5 and 14 accepted as exceptions).
-- [ ] Update `DESCRIPTION`: "standardized loading" should be "standardized loadings"; run `devtools::document()` to update `RoxygenNote`; check that `R (>= 3.5.0)` still matches the dependencies.
-- [ ] NEWS.md: entries for everything since 0.6.3, under the NEWS-1 headings.
-- [ ] Run `R CMD check --as-cran` locally with 0 errors, 0 warnings, and 0 notes.
+- [x] (done 2026-12-06: deleted; not used by the Quarto vignette or the pkgdown workflow) Decide whether `fixdocs.R` (PNG-to-SVG renaming for pkgdown) is still needed with the Quarto vignette; it has a bug (`seq_len(newsrc)` should be `seq_along(newsrc)`). Delete it if not.
+- [x] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Drafted 2026-12-05 with 14 open; all resolved by 2026-12-06 (5 and 14 accepted as exceptions).
+- [x] (done 2026-12-06: wording fixed in `DESCRIPTION` and `CITATION.cff`; `R (>= 3.5.0)` holds, since mvtnorm needs it and the code uses `...length()` and `isFALSE()`; `CITATION.cff` dependencies updated by hand, cffr not installed) Update `DESCRIPTION`: "standardized loading" should be "standardized loadings"; run `devtools::document()` to update `RoxygenNote`; check that `R (>= 3.5.0)` still matches the dependencies.
+- [x] (done 2026-12-06; set the date in the heading at submission) NEWS.md: entries for everything since 0.6.3, under the NEWS-1 headings.
+- [x] (done 2026-12-06, R 4.6.2 on Windows 11, with the PDF manual) Run `R CMD check --as-cran` locally with 0 errors, 0 warnings, and 0 notes.
 - [ ] Run `devtools::check_win_devel()` and the rhub checks (`.github/workflows/rhub.yaml`).
-- [ ] Run `spelling::spell_check_package()` and `urlchecker::url_check()`.
-- [ ] Rebuild the README and the pkgdown site (the workflow deploys it).
-- [ ] Rewrite `cran-comments.md` (it lists R 4.0.3 and Travis CI).
+- [x] Run `spelling::spell_check_package()` and `urlchecker::url_check()`. (done 2026-12-06: no typos, words added to `inst/WORDLIST`; all 10 URLs correct)
+- [x] Rebuild the README and the pkgdown site (the workflow deploys it). (README rebuilt 2026-12-06; pkgdown deploys on push)
+- [ ] Rewrite `cran-comments.md` (it lists R 4.0.3 and Travis CI). Drafted 2026-12-06; fill in the TODOs (win-builder, R-hub, GitHub Windows, kfa) before submitting.
+- [ ] Fix CI: R-CMD-check failed on Windows (the Quarto vignette's R session couldn't find the package) and test-coverage failed at the Codecov upload (no token). Workflows fixed 2026-12-06, not yet run; add the repository's Codecov upload token as the `CODECOV_TOKEN` secret.
+- [ ] Before building the tarball to submit, install the development version (`devtools::install()`). Quarto's R session loads the installed simstandard, so an older installed version ends up in the built vignette.
+- [ ] Run a reverse-dependency check (FCO, ggdiagram, kfa, unusualprofile), e.g. with revdepcheck.
+- [ ] Push the `v0.6.3` tag, and tag `v0.7.0` once CRAN accepts it.
 
 ## Bugs
 

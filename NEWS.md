@@ -5,6 +5,7 @@
 - `composite_threshold` in `sim_standardized_matrices()` (and in the functions that pass `...` to it) now works. It was documented since 0.3.0 but ignored, so every indicator counted toward composite scores whatever its loading. Indicators whose absolute loading is below the threshold are now left out. For a higher-order factor the threshold applies at each level, so an observed variable counts only if its own loading and the loadings of the factors above it all meet the threshold. A threshold that leaves a factor with no indicators is an error. To get the old composites, leave `composite_threshold` as `NULL`.
 - `add_factor_scores()` and `add_composite_scores()` return data in the class of `d`: a tibble stays a tibble and a matrix stays a matrix. Before, they always returned a data.frame. Other data frames (including grouped tibbles and data.tables) give a data.frame, as before. To get a data.frame, wrap the call in `as.data.frame()`.
 - In `add_factor_scores()`, `ci` replaces `CI` and `p`: `ci = .95` adds a 95% interval around each factor score, and `ci = NULL` (the default) adds none. `CI` and `p` still work but give a deprecation warning; `CI = TRUE, p = .9` is now `ci = .9`. Code that passed `p` by position (sixth argument) must name it.
+- In the output of `get_model_names()` and in `v_names` of `sim_standardized_matrices()`, the vectors `v_error`, `v_disturbance`, and `v_residual` are named by the variable each residual belongs to (e.g., `c(A1 = "e_A1")`). Before, they had no names. Code that compares them with `identical()` or `expect_equal()` may need `unname()`.
 
 ## Other improvements
 
@@ -15,6 +16,7 @@
 - `model_complete()` gains `...`, passed to `sim_standardized_matrices()` (e.g., `max_iterations`).
 - Help pages cite Schneider (2013) for the methods, `lav2ram()` has an example, and code formatting in help pages now renders (it showed backticks before).
 - Error and warning messages no longer start with the internal call that raised them.
+- The tutorial vignette is built with Quarto.
 
 ## Bug fixes
 

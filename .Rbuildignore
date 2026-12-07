@@ -2,7 +2,6 @@
 ^vignettes/ModelFigureComplete\.svg$
 ^vignettes/ModelFigure\.tex$
 ^vignettes/ModelFigure\.svg$
-^CRAN-RELEASE$
 ^cran-comments\.md$
 ^codecov\.yml$
 ^appveyor\.yml$
@@ -15,7 +14,6 @@
 ^README\.Rmd$
 ^README-.*\.png$
 ^pkgdown$
-^fixdocs.R$
 ^\.github$
 ^CITATION\.cff$
 ^dev$
