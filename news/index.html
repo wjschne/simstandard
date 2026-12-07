@@ -53,6 +53,12 @@
 <code><a href="../reference/fixed2free.html">fixed2free()</a></code> and <code><a href="../reference/matrix2lavaan.html">matrix2lavaan()</a></code> are written in base R, so simstandard no longer needs dplyr, tidyr, purrr, or rlang. Before, the core functions failed if dplyr and tidyr (listed only in Suggests) were not installed. The syntax they return is unchanged.</li>
 <li>
 <code><a href="../reference/matrix2lavaan.html">matrix2lavaan()</a></code> accepts an ordered factor of variable names in the first column.</li>
+<li>
+<code><a href="../reference/sim_standardized.html">sim_standardized()</a></code>, <code><a href="../reference/model_complete.html">model_complete()</a></code>, <code><a href="../reference/add_factor_scores.html">add_factor_scores()</a></code>, and <code><a href="../reference/add_composite_scores.html">add_composite_scores()</a></code> accept the output of <code><a href="../reference/sim_standardized_matrices.html">sim_standardized_matrices()</a></code> as well as lavaan syntax, as the <code>get_*()</code> functions already did, so a model’s matrices can be computed once and reused. Arguments in <code>...</code> are ignored, with a warning, when <code>m</code> is already that output.</li>
+<li>
+<code><a href="../reference/model_complete.html">model_complete()</a></code> gains <code>...</code>, passed to <code><a href="../reference/sim_standardized_matrices.html">sim_standardized_matrices()</a></code> (e.g., <code>max_iterations</code>).</li>
+<li>Help pages cite Schneider (2013) for the methods, <code><a href="../reference/lav2ram.html">lav2ram()</a></code> has an example, and code formatting in help pages now renders (it showed backticks before).</li>
+<li>Error and warning messages no longer start with the internal call that raised them.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-0-7-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-7-0"></a></h3>

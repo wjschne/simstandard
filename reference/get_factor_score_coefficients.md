@@ -12,8 +12,8 @@ get_factor_score_coefficients(m, latent = TRUE, errors = FALSE, ...)
 
 - m:
 
-  Structural model represented by lavaan syntax or output of
-  sim_standardized_matrices function.
+  Structural model represented by lavaan syntax, or the output of
+  [`sim_standardized_matrices()`](https://wjschne.github.io/simstandard/reference/sim_standardized_matrices.md)
 
 - latent:
 
@@ -25,11 +25,20 @@ get_factor_score_coefficients(m, latent = TRUE, errors = FALSE, ...)
 
 - ...:
 
-  parameters passed to the \`sim_standardized_matrices\` function
+  Arguments passed to
+  [`sim_standardized_matrices()`](https://wjschne.github.io/simstandard/reference/sim_standardized_matrices.md).
+  Ignored, with a warning, if `m` is already its output.
 
 ## Value
 
 A matrix of factor score coefficients
+
+## References
+
+Schneider, W. J. (2013). What if we took our models seriously?
+Estimating latent scores in individuals. *Journal of Psychoeducational
+Assessment, 31*(2), 186–201.
+[doi:10.1177/0734282913478046](https://doi.org/10.1177/0734282913478046)
 
 ## Examples
 

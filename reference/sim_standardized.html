@@ -63,7 +63,8 @@ and simulates latent scores, errors, disturbances, and observed scores.</p>
 
 
 <dl><dt id="arg-m">m<a class="anchor" aria-label="anchor" href="#arg-m"></a></dt>
-<dd><p>Structural model represented by lavaan syntax</p></dd>
+<dd><p>Structural model represented by lavaan syntax, or the output
+of <code><a href="sim_standardized_matrices.html">sim_standardized_matrices()</a></code></p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
@@ -95,7 +96,8 @@ and simulates latent scores, errors, disturbances, and observed scores.</p>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Arguments passed to `simstandardized_matrices`</p></dd>
+<dd><p>Arguments passed to <code><a href="sim_standardized_matrices.html">sim_standardized_matrices()</a></code>. Ignored,
+with a warning, if <code>m</code> is already its output.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -104,33 +106,38 @@ and simulates latent scores, errors, disturbances, and observed scores.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>This function supports the `~` operator for regressions, the `~~` for
-covariances (but not variances), and the `=~` latent variable loadings.
-It does not support intercepts (e.g,. `y ~ 1`), thresholds,
+    <p>This function supports the <code>~</code> operator for regressions, the <code>~~</code> for
+covariances (but not variances), and the <code>=~</code> latent variable loadings.
+It does not support intercepts (e.g,. <code>y ~ 1</code>), thresholds,
 scaling factors, formative factors, or equality constraints.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Schneider, W. J. (2013). What if we took our models seriously? Estimating
+latent scores in individuals. <em>Journal of Psychoeducational Assessment,
+31</em>(2), 186–201. <a href="https://doi.org/10.1177/0734282913478046" class="external-link">doi:10.1177/0734282913478046</a></p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/simstandard" class="external-link">simstandard</a></span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># Lavaan model</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Lavaan model</span></span></span>
 <span class="r-in"><span><span class="va">m</span> <span class="op">=</span> <span class="st">"Latent_1 =~ 0.8 * Ob_1 + 0.7 * Ob_2 + 0.4 * Ob_3"</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># simulate 10 cases</span></span></span>
 <span class="r-in"><span><span class="fu">sim_standardized</span><span class="op">(</span><span class="va">m</span>, n <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 10 × 7</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       Ob_1    Ob_2    Ob_3 Latent_1 e_Ob_1  e_Ob_2 e_Ob_3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> -<span style="color: #BB0000;">0.844</span>   0.178  -<span style="color: #BB0000;">2.24</span>   -<span style="color: #BB0000;">0.005</span><span style="color: #BB0000; text-decoration: underline;">57</span> -<span style="color: #BB0000;">0.840</span>  0.182  -<span style="color: #BB0000;">2.23</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span>  0.175   0.647  -<span style="color: #BB0000;">1.77</span>   -<span style="color: #BB0000;">0.247</span>    0.373  0.820  -<span style="color: #BB0000;">1.67</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span>  0.357   0.238  -<span style="color: #BB0000;">0.256</span>   0.629   -<span style="color: #BB0000;">0.147</span> -<span style="color: #BB0000;">0.202</span>  -<span style="color: #BB0000;">0.507</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> -<span style="color: #BB0000;">0.251</span>  -<span style="color: #BB0000;">2.47</span>   -<span style="color: #BB0000;">0.276</span>  -<span style="color: #BB0000;">1.86</span>     1.24  -<span style="color: #BB0000;">1.16</span>    0.470</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> -<span style="color: #BB0000;">1.04</span>   -<span style="color: #BB0000;">0.677</span>   0.132  -<span style="color: #BB0000;">0.914</span>   -<span style="color: #BB0000;">0.313</span> -<span style="color: #BB0000;">0.037</span><span style="color: #BB0000; text-decoration: underline;">6</span>  0.498</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span>  0.871   0.776  -<span style="color: #BB0000;">0.901</span>   0.738    0.281  0.259  -<span style="color: #BB0000;">1.20</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span>  1.12   -<span style="color: #BB0000;">0.080</span><span style="color: #BB0000; text-decoration: underline;">8</span> -<span style="color: #BB0000;">0.864</span>  -<span style="color: #BB0000;">0.016</span><span style="color: #BB0000; text-decoration: underline;">0</span>   1.13  -<span style="color: #BB0000;">0.069</span><span style="color: #BB0000; text-decoration: underline;">6</span> -<span style="color: #BB0000;">0.858</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> -<span style="color: #BB0000;">0.355</span>  -<span style="color: #BB0000;">0.957</span>   0.928   0.176   -<span style="color: #BB0000;">0.496</span> -<span style="color: #BB0000;">1.08</span>    0.857</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span>  0.039<span style="text-decoration: underline;">0</span>  1.07    0.049<span style="text-decoration: underline;">1</span> -<span style="color: #BB0000;">0.134</span>    0.146  1.16    0.103</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> -<span style="color: #BB0000;">0.292</span>   0.548   0.140   1.07    -<span style="color: #BB0000;">1.15</span>  -<span style="color: #BB0000;">0.199</span>  -<span style="color: #BB0000;">0.287</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        Ob_1     Ob_2     Ob_3 Latent_1  e_Ob_1  e_Ob_2  e_Ob_3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> -<span style="color: #BB0000;">1.76</span>    -<span style="color: #BB0000;">0.400</span>   -<span style="color: #BB0000;">0.017</span><span style="color: #BB0000; text-decoration: underline;">6</span>   -<span style="color: #BB0000;">1.35</span>   -<span style="color: #BB0000;">0.681</span>   0.546   0.523 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span>  0.070<span style="text-decoration: underline;">3</span>   1.55    -<span style="color: #BB0000;">0.651</span>     1.61   -<span style="color: #BB0000;">1.22</span>    0.422  -<span style="color: #BB0000;">1.30</span>  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> -<span style="color: #BB0000;">0.003</span><span style="color: #BB0000; text-decoration: underline;">21</span>  0.008<span style="text-decoration: underline;">12</span> -<span style="color: #BB0000;">1.70</span>     -<span style="color: #BB0000;">1.38</span>    1.10    0.977  -<span style="color: #BB0000;">1.15</span>  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> -<span style="color: #BB0000;">0.079</span><span style="color: #BB0000; text-decoration: underline;">6</span>   0.056<span style="text-decoration: underline;">8</span>  -<span style="color: #BB0000;">0.157</span>    -<span style="color: #BB0000;">0.084</span><span style="color: #BB0000; text-decoration: underline;">8</span> -<span style="color: #BB0000;">0.011</span><span style="color: #BB0000; text-decoration: underline;">7</span>  0.116  -<span style="color: #BB0000;">0.123</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> -<span style="color: #BB0000;">0.102</span>    1.40    -<span style="color: #BB0000;">0.408</span>     0.302  -<span style="color: #BB0000;">0.344</span>   1.19   -<span style="color: #BB0000;">0.529</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> -<span style="color: #BB0000;">1.69</span>    -<span style="color: #BB0000;">1.85</span>    -<span style="color: #BB0000;">1.33</span>     -<span style="color: #BB0000;">1.83</span>   -<span style="color: #BB0000;">0.234</span>  -<span style="color: #BB0000;">0.576</span>  -<span style="color: #BB0000;">0.597</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span>  0.989    1.01     0.905     1.31   -<span style="color: #BB0000;">0.059</span><span style="color: #BB0000; text-decoration: underline;">9</span>  0.092<span style="text-decoration: underline;">4</span>  0.381 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> -<span style="color: #BB0000;">0.762</span>   -<span style="color: #BB0000;">0.194</span>   -<span style="color: #BB0000;">1.39</span>      0.289  -<span style="color: #BB0000;">0.993</span>  -<span style="color: #BB0000;">0.397</span>  -<span style="color: #BB0000;">1.50</span>  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span>  2.41     1.53     0.180     1.30    1.38    0.623  -<span style="color: #BB0000;">0.339</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span>  0.053<span style="text-decoration: underline;">7</span>   0.356    0.008<span style="text-decoration: underline;">34</span>   0.183  -<span style="color: #BB0000;">0.093</span><span style="color: #BB0000; text-decoration: underline;">1</span>  0.227  -<span style="color: #BB0000;">0.065</span><span style="color: #BB0000; text-decoration: underline;">0</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

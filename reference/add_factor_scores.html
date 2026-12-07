@@ -69,7 +69,8 @@ standardized form (i.e, z-scores)</p></dd>
 
 
 <dt id="arg-m">m<a class="anchor" aria-label="anchor" href="#arg-m"></a></dt>
-<dd><p>A character string with lavaan model</p></dd>
+<dd><p>Structural model represented by lavaan syntax, or the output
+of <code><a href="sim_standardized_matrices.html">sim_standardized_matrices()</a></code></p></dd>
 
 
 <dt id="arg-mu">mu<a class="anchor" aria-label="anchor" href="#arg-mu"></a></dt>
@@ -84,9 +85,9 @@ Factor scores will also have this standard deviation. Defaults to 1.</p></dd>
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
 <dd><p>Confidence level of an interval around each factor score
-(e.g., `.95`), or `NULL` (the default) for no interval. `TRUE` means
-`.95`. The lower bound of factor score `X` is `X_LB`, and the upper bound
-is `X_UB`.</p></dd>
+(e.g., <code>.95</code>), or <code>NULL</code> (the default) for no interval. <code>TRUE</code> means
+<code>.95</code>. The lower bound of factor score <code>X</code> is <code>X_LB</code>, and the upper bound
+is <code>X_UB</code>.</p></dd>
 
 
 <dt id="arg-names-suffix">names_suffix<a class="anchor" aria-label="anchor" href="#arg-names-suffix"></a></dt>
@@ -99,24 +100,30 @@ with the factor scores.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>parameters passed to `sim_standardized_matrices()`</p></dd>
+<dd><p>Arguments passed to <code><a href="sim_standardized_matrices.html">sim_standardized_matrices()</a></code>. Ignored,
+with a warning, if <code>m</code> is already its output.</p></dd>
 
 
 <dt id="arg-ci-p">CI, p<a class="anchor" aria-label="anchor" href="#arg-ci-p"></a></dt>
-<dd><p>Deprecated. Use `ci` instead: `CI = TRUE, p = .9` is
-`ci = .9`.</p></dd>
+<dd><p>Deprecated. Use <code>ci</code> instead: <code>CI = TRUE, p = .9</code> is
+<code>ci = .9</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Observed data and estimated factor scores, as a tibble if `d` is a
-tibble, a matrix if `d` is a matrix, and a data.frame otherwise</p>
+    <p>Observed data and estimated factor scores, as a tibble if <code>d</code> is a
+tibble, a matrix if <code>d</code> is a matrix, and a data.frame otherwise</p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Schneider, W. J. (2013). What if we took our models seriously? Estimating
+latent scores in individuals. <em>Journal of Psychoeducational Assessment,
+31</em>(2), 186–201. <a href="https://doi.org/10.1177/0734282913478046" class="external-link">doi:10.1177/0734282913478046</a></p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/simstandard" class="external-link">simstandard</a></span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># lavaan model</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># lavaan model</span></span></span>
 <span class="r-in"><span><span class="va">m</span> <span class="op">=</span> <span class="st">"</span></span></span>
 <span class="r-in"><span><span class="st">X =~ 0.9 * X1 + 0.8 * X2 + 0.7 * X3</span></span></span>
 <span class="r-in"><span><span class="st">"</span></span></span>

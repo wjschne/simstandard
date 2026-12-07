@@ -12,12 +12,14 @@ get_model_names(m, ...)
 
 - m:
 
-  Structural model represented by lavaan syntax or output of
-  sim_standardized_matrices function.
+  Structural model represented by lavaan syntax, or the output of
+  [`sim_standardized_matrices()`](https://wjschne.github.io/simstandard/reference/sim_standardized_matrices.md)
 
 - ...:
 
-  parameters passed to the \`sim_standardized_matrices\` function
+  Arguments passed to
+  [`sim_standardized_matrices()`](https://wjschne.github.io/simstandard/reference/sim_standardized_matrices.md).
+  Ignored, with a warning, if `m` is already its output.
 
 ## Value
 

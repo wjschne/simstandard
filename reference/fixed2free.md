@@ -21,7 +21,6 @@ character string representing lavaan model
 ## Examples
 
 ``` r
-library(simstandard)
 # lavaan model with fixed parameters
 m = "
 Latent_1 =~ 0.9 * Ob_11 + 0.8 * Ob_12 + 0.7 * Ob_13

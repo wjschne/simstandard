@@ -39,7 +39,6 @@ a character string with lavaan syntax
 ## Examples
 
 ``` r
-library(simstandard)
 # Specifying the measurement model:
 # For a data.frame, the column names are latent variables,
 # and the indicators can be specified as rownames.

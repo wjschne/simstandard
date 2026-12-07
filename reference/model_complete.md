@@ -6,23 +6,36 @@ and returns a complete lavaan model syntax with standardized variances
 ## Usage
 
 ``` r
-model_complete(m)
+model_complete(m, ...)
 ```
 
 ## Arguments
 
 - m:
 
-  Structural model represented by lavaan syntax
+  Structural model represented by lavaan syntax, or the output of
+  [`sim_standardized_matrices()`](https://wjschne.github.io/simstandard/reference/sim_standardized_matrices.md)
+
+- ...:
+
+  Arguments passed to
+  [`sim_standardized_matrices()`](https://wjschne.github.io/simstandard/reference/sim_standardized_matrices.md).
+  Ignored, with a warning, if `m` is already its output.
 
 ## Value
 
 character string representing lavaan model
 
+## References
+
+Schneider, W. J. (2013). What if we took our models seriously?
+Estimating latent scores in individuals. *Journal of Psychoeducational
+Assessment, 31*(2), 186–201.
+[doi:10.1177/0734282913478046](https://doi.org/10.1177/0734282913478046)
+
 ## Examples
 
 ``` r
-library(simstandard)
 # lavaan model
 m = "
 Latent_1 =~ 0.9 * Ob_11 + 0.8 * Ob_12 + 0.7 * Ob_13

@@ -26,7 +26,7 @@ sim_standardized_matrices(m, max_iterations = 100, composite_threshold = NULL)
   threshold applies at each level: an observed variable counts toward
   the higher-order composite only if its loading on its lower-order
   factor, and that factor's loading on the higher-order factor, both
-  meet the threshold. Defaults to \`NULL\` (all indicators count).
+  meet the threshold. Defaults to `NULL` (all indicators count).
 
 ## Value
 
@@ -34,15 +34,21 @@ list of path and covariance coefficients
 
 ## Details
 
-This function supports the \`~\` operator for regressions, the \`\~~\`
-for covariances (but not variances), and the \`=~\` latent variable
-loadings. It does not support intercepts (e.g,. \`y ~ 1\`), thresholds,
-scaling factors, formative factors, or equality constraints.
+This function supports the `~` operator for regressions, the `~~` for
+covariances (but not variances), and the `=~` latent variable loadings.
+It does not support intercepts (e.g,. `y ~ 1`), thresholds, scaling
+factors, formative factors, or equality constraints.
+
+## References
+
+Schneider, W. J. (2013). What if we took our models seriously?
+Estimating latent scores in individuals. *Journal of Psychoeducational
+Assessment, 31*(2), 186–201.
+[doi:10.1177/0734282913478046](https://doi.org/10.1177/0734282913478046)
 
 ## Examples
 
 ``` r
-library(simstandard)
 # lavaan model
 m = "Latent_1 =~ 0.8 * Ob_1 + 0.7 * Ob_2 + 0.4 * Ob_3"
 

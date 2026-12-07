@@ -59,6 +59,53 @@
 S (symmetric paths), and F (filter matrix)</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="st">"</span></span></span>
+<span class="r-in"><span><span class="st">A =~ 0.7 * A1 + 0.8 * A2 + 0.9 * A3</span></span></span>
+<span class="r-in"><span><span class="st">B =~ 0.7 * B1 + 0.8 * B2 + 0.9 * B3</span></span></span>
+<span class="r-in"><span><span class="st">B ~ 0.6 * A</span></span></span>
+<span class="r-in"><span><span class="st">"</span></span></span>
+<span class="r-in"><span><span class="co"># Simulate data, then fit the same model with free parameters</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim_standardized.html">sim_standardized</a></span><span class="op">(</span><span class="va">m</span>, n <span class="op">=</span> <span class="fl">500</span>, latent <span class="op">=</span> <span class="cn">FALSE</span>, errors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/sem.html" class="external-link">sem</a></span><span class="op">(</span><span class="fu"><a href="fixed2free.html">fixed2free</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Standardized RAM matrices of the fitted model</span></span></span>
+<span class="r-in"><span><span class="fu">lav2ram</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $A</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            B         A A1 A2 A3 B1 B2 B3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B  0.0000000 0.6246712  0  0  0  0  0  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A  0.0000000 0.0000000  0  0  0  0  0  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A1 0.0000000 0.7119289  0  0  0  0  0  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A2 0.0000000 0.8131456  0  0  0  0  0  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A3 0.0000000 0.9055952  0  0  0  0  0  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B1 0.7196859 0.0000000  0  0  0  0  0  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B2 0.8008601 0.0000000  0  0  0  0  0  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B3 0.8987827 0.0000000  0  0  0  0  0  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $S</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            B A        A1        A2        A3        B1        B2        B3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B  0.6097859 0 0.0000000 0.0000000 0.0000000 0.0000000 0.0000000 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A  0.0000000 1 0.0000000 0.0000000 0.0000000 0.0000000 0.0000000 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A1 0.0000000 0 0.4931573 0.0000000 0.0000000 0.0000000 0.0000000 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A2 0.0000000 0 0.0000000 0.3387943 0.0000000 0.0000000 0.0000000 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A3 0.0000000 0 0.0000000 0.0000000 0.1798973 0.0000000 0.0000000 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B1 0.0000000 0 0.0000000 0.0000000 0.0000000 0.4820522 0.0000000 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B2 0.0000000 0 0.0000000 0.0000000 0.0000000 0.0000000 0.3586231 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B3 0.0000000 0 0.0000000 0.0000000 0.0000000 0.0000000 0.0000000 0.1921897</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $F</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    B A A1 A2 A3 B1 B2 B3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A1 0 0  1  0  0  0  0  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A2 0 0  0  1  0  0  0  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A3 0 0  0  0  1  0  0  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B1 0 0  0  0  0  1  0  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B2 0 0  0  0  0  0  1  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B3 0 0  0  0  0  0  0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

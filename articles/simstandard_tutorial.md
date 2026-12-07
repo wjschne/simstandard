@@ -328,7 +328,7 @@ summary(
   lav_results,
   standardized = TRUE,
   fit.measures = TRUE)
-#> lavaan 0.7-3 ended normally after 27 iterations
+#> lavaan 0.7-4 ended normally after 27 iterations
 #> 
 #>   Estimator                                         ML
 #>   Optimization method                           NLMINB

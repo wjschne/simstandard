@@ -44,6 +44,26 @@
   is unchanged.
 - [`matrix2lavaan()`](https://wjschne.github.io/simstandard/reference/matrix2lavaan.md)
   accepts an ordered factor of variable names in the first column.
+- [`sim_standardized()`](https://wjschne.github.io/simstandard/reference/sim_standardized.md),
+  [`model_complete()`](https://wjschne.github.io/simstandard/reference/model_complete.md),
+  [`add_factor_scores()`](https://wjschne.github.io/simstandard/reference/add_factor_scores.md),
+  and
+  [`add_composite_scores()`](https://wjschne.github.io/simstandard/reference/add_composite_scores.md)
+  accept the output of
+  [`sim_standardized_matrices()`](https://wjschne.github.io/simstandard/reference/sim_standardized_matrices.md)
+  as well as lavaan syntax, as the `get_*()` functions already did, so a
+  model’s matrices can be computed once and reused. Arguments in `...`
+  are ignored, with a warning, when `m` is already that output.
+- [`model_complete()`](https://wjschne.github.io/simstandard/reference/model_complete.md)
+  gains `...`, passed to
+  [`sim_standardized_matrices()`](https://wjschne.github.io/simstandard/reference/sim_standardized_matrices.md)
+  (e.g., `max_iterations`).
+- Help pages cite Schneider (2013) for the methods,
+  [`lav2ram()`](https://wjschne.github.io/simstandard/reference/lav2ram.md)
+  has an example, and code formatting in help pages now renders (it
+  showed backticks before).
+- Error and warning messages no longer start with the internal call that
+  raised them.
 
 ### Bug fixes
 

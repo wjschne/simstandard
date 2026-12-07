@@ -29,7 +29,8 @@ add_factor_scores(
 
 - m:
 
-  A character string with lavaan model
+  Structural model represented by lavaan syntax, or the output of
+  [`sim_standardized_matrices()`](https://wjschne.github.io/simstandard/reference/sim_standardized_matrices.md)
 
 - mu:
 
@@ -44,9 +45,9 @@ add_factor_scores(
 - ci:
 
   Confidence level of an interval around each factor score (e.g.,
-  \`.95\`), or \`NULL\` (the default) for no interval. \`TRUE\` means
-  \`.95\`. The lower bound of factor score \`X\` is \`X_LB\`, and the
-  upper bound is \`X_UB\`.
+  `.95`), or `NULL` (the default) for no interval. `TRUE` means `.95`.
+  The lower bound of factor score `X` is `X_LB`, and the upper bound is
+  `X_UB`.
 
 - names_suffix:
 
@@ -58,21 +59,29 @@ add_factor_scores(
 
 - ...:
 
-  parameters passed to \`sim_standardized_matrices()\`
+  Arguments passed to
+  [`sim_standardized_matrices()`](https://wjschne.github.io/simstandard/reference/sim_standardized_matrices.md).
+  Ignored, with a warning, if `m` is already its output.
 
 - CI, p:
 
-  Deprecated. Use \`ci\` instead: \`CI = TRUE, p = .9\` is \`ci = .9\`.
+  Deprecated. Use `ci` instead: `CI = TRUE, p = .9` is `ci = .9`.
 
 ## Value
 
-Observed data and estimated factor scores, as a tibble if \`d\` is a
-tibble, a matrix if \`d\` is a matrix, and a data.frame otherwise
+Observed data and estimated factor scores, as a tibble if `d` is a
+tibble, a matrix if `d` is a matrix, and a data.frame otherwise
+
+## References
+
+Schneider, W. J. (2013). What if we took our models seriously?
+Estimating latent scores in individuals. *Journal of Psychoeducational
+Assessment, 31*(2), 186–201.
+[doi:10.1177/0734282913478046](https://doi.org/10.1177/0734282913478046)
 
 ## Examples
 
 ``` r
-library(simstandard)
 # lavaan model
 m = "
 X =~ 0.9 * X1 + 0.8 * X2 + 0.7 * X3
