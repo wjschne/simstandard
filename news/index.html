@@ -45,6 +45,7 @@
 <li>
 <code><a href="../reference/add_factor_scores.html">add_factor_scores()</a></code> and <code><a href="../reference/add_composite_scores.html">add_composite_scores()</a></code> return data in the class of <code>d</code>: a tibble stays a tibble and a matrix stays a matrix. Before, they always returned a data.frame. Other data frames (including grouped tibbles and data.tables) give a data.frame, as before. To get a data.frame, wrap the call in <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code>.</li>
 <li>In <code><a href="../reference/add_factor_scores.html">add_factor_scores()</a></code>, <code>ci</code> replaces <code>CI</code> and <code>p</code>: <code>ci = .95</code> adds a 95% interval around each factor score, and <code>ci = NULL</code> (the default) adds none. <code>CI</code> and <code>p</code> still work but give a deprecation warning; <code>CI = TRUE, p = .9</code> is now <code>ci = .9</code>. Code that passed <code>p</code> by position (sixth argument) must name it.</li>
+<li>In the output of <code><a href="../reference/get_model_names.html">get_model_names()</a></code> and in <code>v_names</code> of <code><a href="../reference/sim_standardized_matrices.html">sim_standardized_matrices()</a></code>, the vectors <code>v_error</code>, <code>v_disturbance</code>, and <code>v_residual</code> are named by the variable each residual belongs to (e.g., <code>c(A1 = "e_A1")</code>). Before, they had no names. Code that compares them with <code><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical()</a></code> or <code>expect_equal()</code> may need <code><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname()</a></code>.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="other-improvements-0-7-0">Other improvements<a class="anchor" aria-label="anchor" href="#other-improvements-0-7-0"></a></h3>
@@ -59,6 +60,7 @@
 <code><a href="../reference/model_complete.html">model_complete()</a></code> gains <code>...</code>, passed to <code><a href="../reference/sim_standardized_matrices.html">sim_standardized_matrices()</a></code> (e.g., <code>max_iterations</code>).</li>
 <li>Help pages cite Schneider (2013) for the methods, <code><a href="../reference/lav2ram.html">lav2ram()</a></code> has an example, and code formatting in help pages now renders (it showed backticks before).</li>
 <li>Error and warning messages no longer start with the internal call that raised them.</li>
+<li>The tutorial vignette is built with Quarto.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-0-7-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-7-0"></a></h3>

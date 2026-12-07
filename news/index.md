@@ -30,6 +30,16 @@
   still work but give a deprecation warning; `CI = TRUE, p = .9` is now
   `ci = .9`. Code that passed `p` by position (sixth argument) must name
   it.
+- In the output of
+  [`get_model_names()`](https://wjschne.github.io/simstandard/reference/get_model_names.md)
+  and in `v_names` of
+  [`sim_standardized_matrices()`](https://wjschne.github.io/simstandard/reference/sim_standardized_matrices.md),
+  the vectors `v_error`, `v_disturbance`, and `v_residual` are named by
+  the variable each residual belongs to (e.g., `c(A1 = "e_A1")`).
+  Before, they had no names. Code that compares them with
+  [`identical()`](https://rdrr.io/r/base/identical.html) or
+  `expect_equal()` may need
+  [`unname()`](https://rdrr.io/r/base/unname.html).
 
 ### Other improvements
 
@@ -64,6 +74,7 @@
   showed backticks before).
 - Error and warning messages no longer start with the internal call that
   raised them.
+- The tutorial vignette is built with Quarto.
 
 ### Bug fixes
 
